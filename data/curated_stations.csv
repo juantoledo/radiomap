@@ -171,50 +171,35 @@ CE7RPV RPT-A,RADIOCLUB PUERTO VARAS,PUERTO VARAS,VOLCAN CALBUCO,-41.3209166667,-
 CE7RPV RPT-B,RADIOCLUB PUERTO VARAS,PUERTO VARAS,VOLCAN CALBUCO,-41.3209166667,-72.6685194444,10,6,UHF/FM,433.100,438.100,123,REGIÓN DE LOS LAGOS,26-03-2024,07-09-2028,,,,,,,,https://www.qrz.com/db/CE7RPV,,los-lagos uhf
 CE4SF RPT-A,SIN FRONTERA AGRUPACION RADIO CLUB,PARRAL,CERRO DIGUA,-36.2933333333,-71.4394444444,10,7,VHF/FM,146.850,146.250,151.4,REGIÓN DEL MAULE,10-09-2024,10-09-2029,,,,,,,,,,centro vhf
 XQ1KK-L,Red Chile - Arica,Arica,,-18.475,-70.3144444,,,VHF/FM,147.540,147.540,88.5,REGIÓN DE ARICA Y PARINACOTA,,,1,Red Chile,,,,,,https://redchile.org/,,gran-norte vhf simplex
-CE1NAH-R,Red Chile - Iquique,Iquique,,-20.2166667,-70.1666667,,,VHF/FM,146.950,146.950,23,REGIÓN DE TARAPACÁ,,,1,Red Chile,,,,,,https://redchile.org/,,gran-norte vhf simplex
-CE1NAH-L,Red Chile - La Huayca,La Huayca,,-20.25,-70.1166667,,,VHF/FM,146.950,146.950,23,REGIÓN DE TARAPACÁ,,,1,Red Chile,,,,,,https://redchile.org/,,gran-norte vhf simplex
+CE1NAH-L,Red Chile - La Huayca,La Huayca,,-20.4313,-69.5605,,,VHF/FM,147.000,147.000,,REGIÓN DE TARAPACÁ,,,1,Red Chile,,,,,,https://redchile.org/,,gran-norte vhf simplex
 CE1AZP-L,Red Chile - Antofagasta,Antofagasta,,-23.6333333,-70.4,,,VHF/FM,146.420,146.420,,REGIÓN DE ANTOFAGASTA,,,1,Red Chile,,,,,,https://redchile.org/,,gran-norte vhf simplex
-CA1HDG-L,Red Chile - Copiapo,Copiapo,,-27.3666667,-70.3166667,,,VHF/FM,147.430,147.430,,REGIÓN DE ATACAMA,,,1,Red Chile,,,,,,https://redchile.org/,,norte-chico vhf simplex
-CA1HDG-R,Red Chile - Coquimbo,Coquimbo,,-29.95,-71.3333333,,,VHF/FM,146.420,146.420,,REGIÓN DE COQUIMBO,,,1,Red Chile,,,,,,https://redchile.org/,,norte-chico vhf simplex
-CE2MTP-L,Red Chile - Paihuano,Paihuano,,-30.0166667,-70.5166667,,,VHF/FM,147.540,147.540,,REGIÓN DE COQUIMBO,,,1,Red Chile,,,,,,https://redchile.org/,,norte-chico vhf simplex
-CE2RVV-L,Red Chile - Llay Llay,Llay Llay,,-32.85,-70.9666667,,,VHF/FM,145.050,145.050,,REGIÓN DE VALPARAÍSO,,,1,Red Chile,,,,,,https://redchile.org/,,valparaiso vhf simplex
-CE2LGI-L,Red Chile - Los Andes,Los Andes,,-32.8166667,-70.6166667,,,VHF/FM,147.180,147.180,67.0,REGIÓN DE VALPARAÍSO,,,1,Red Chile,,,,,,https://redchile.org/,,valparaiso vhf simplex
-CE2JJF-L,Red Chile - Isla Negra,Isla Negra,,-33.4,-71.7,,,VHF/FM,146.490,146.490,,REGIÓN DE VALPARAÍSO,,,1,Red Chile,,,,,,https://redchile.org/,,valparaiso vhf simplex
+CE2MTP-L,Red Chile - Paihuano,Paihuano,,-30.0166667,-70.5166667,,,VHF/FM,145.100,145.100,,REGIÓN DE COQUIMBO,,,1,Red Chile,,,,,,https://redchile.org/,,norte-chico vhf simplex
+CE2OF-L,Red Chile - Llay Llay,Llay Llay,,-32.85,-70.9666667,,,VHF/FM,145.050,145.050,,REGIÓN DE VALPARAÍSO,,,1,Red Chile,,,,,,https://redchile.org/,,valparaiso vhf simplex
+CA2RTO-L,Red Chile - San Antonio,San Antonio,,-33.5947,-71.6075,,,VHF/FM,146.420,146.420,,REGIÓN DE VALPARAÍSO,,,1,Red Chile,,,,,,https://redchile.org/,,valparaiso vhf simplex
 XQ2KVL-L,Red Chile - Valparaiso,Valparaiso,,-33.0458333,-71.6163889,,,VHF/FM,146.590,146.590,67.0,REGIÓN DE VALPARAÍSO,,,1,Red Chile,,,,,,https://redchile.org/,,valparaiso vhf simplex
 CA2JOT-L,Red Chile - Quilpue,Quilpue,,-33.05,-71.45,,,VHF/FM,146.320,146.320,67.0,REGIÓN DE VALPARAÍSO,,,1,Red Chile,,,,,,https://redchile.org/,,valparaiso vhf simplex
 CE2BMA-L,Red Chile - Villa Alemana,Villa Alemana,,-33.05,-71.3666667,,,VHF/FM,146.440,146.440,67,REGIÓN DE VALPARAÍSO,,,1,Red Chile,,,,,,https://redchile.org/,,valparaiso vhf simplex
-CE2BMA-R,Red Chile - Limache,Limache,,-32.9833333,-71.2833333,,,VHF/FM,145.220,145.220,67,REGIÓN DE VALPARAÍSO,,,1,Red Chile,,,,,,https://redchile.org/,,valparaiso vhf simplex
 CE3LWV-L,Red Chile - El Monte,El Monte,,-33.6833333,-71.0166667,,,VHF/FM,146.500,146.500,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Chile,,,,,,https://redchile.org/,,rm vhf simplex
 CE3LWV-R,Red Chile - María Pinto,María Pinto,,-33.5333333,-71.1333333,,,VHF/FM,146.550,146.550,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Chile,,,,,,https://redchile.org/,,rm vhf simplex
 CA3AHT-L,Red Chile - Colina,Colina,,-33.2,-70.6833333,,,VHF/FM,145.350,145.350,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Chile,,,,,,https://redchile.org/,,rm vhf simplex
-CA3AMG-L,Red Chile - Renca,Renca,,-33.4,-70.7333333,,,VHF/FM,145.550,145.550,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Chile,,,,,,https://redchile.org/,,rm vhf simplex
 CE3PBR-L,Red Chile - San Joaquín,San Joaquín,,-33.5,-70.6166667,,,VHF/FM,147.540,147.540,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Chile,,,,,,https://redchile.org/,,rm vhf simplex
-CE3IME-L,Red Chile - Las Condes,Las Condes,,-33.4166667,-70.5833333,,,VHF/FM,146.180,146.180,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Chile,,,,,,https://redchile.org/,,rm vhf simplex
-CE3WAQ-L,Red Chile - Las Condes,Las Condes,,-33.4166667,-70.5833333,,,VHF/FM,146.420,146.420,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Chile,,,,,,https://redchile.org/,,rm vhf simplex
+CE3WAQ-L,Red Chile - Santiago,Santiago,,-33.4604,-70.6533,,,VHF/FM,146.420,146.420,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Chile,,,,,,https://redchile.org/,,rm vhf simplex
 CE3PPY-L,Red Chile - Cerro Navia,Cerro Navia,,-33.4166667,-70.7166667,,,VHF/FM,147.410,147.410,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Chile,,,,,,https://redchile.org/,,rm vhf simplex
-CE3KA-L,Red Chile - La Cisterna,La Cisterna,,-33.55,-70.6833333,,,VHF/FM,147.430,147.430,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Chile,,,,,,https://redchile.org/,,rm vhf simplex
-CE4CVX-L,Red Chile - Coltauco,Coltauco,,-34.287229,-71.085723,,,VHF/FM,147.000,147.000,,REGIÓN DEL LIBERTADOR GENERAL BERNARDO O'HIGGINS,,,1,Red Chile,,,,,,https://redchile.org/,,centro vhf simplex
-CA4FBR-L,Red Chile - Talca,Talca,,-35.4333333,-71.6666667,,,VHF/FM,147.650,147.650,88.5,REGIÓN DEL MAULE,,,1,Red Chile,,,,,,https://redchile.org/,,centro vhf simplex
 CE4UYP-L,Red Chile - Chillán,Chillán,,-36.6,-72.1166667,,,VHF/FM,146.550,146.550,151.4,REGIÓN DE NUBLE,,,1,Red Chile,,,,,,https://redchile.org/,,centro vhf simplex
-CE4JVU-L,Red Chile - Rengo,Rengo,,-34.4166667,-70.8666667,,,VHF/FM,146.450,146.450,71.9,REGIÓN DEL LIBERTADOR GENERAL BERNARDO O'HIGGINS,,,1,Red Chile,,,,,,https://redchile.org/,,centro vhf simplex
-CE4VRI-R,Red Chile - Chanco,Chanco,,-35.7333333,-72.5333333,,,VHF/FM,145.400,145.400,,REGIÓN DEL MAULE,,,1,Red Chile,,,,,,https://redchile.org/,,centro vhf simplex
+CE4VRI-R,Red Chile - Chanco,Chanco,,-35.7333333,-72.5333333,,,VHF/FM,147.470,147.470,,REGIÓN DEL MAULE,,,1,Red Chile,,,,,,https://redchile.org/,,centro vhf simplex
 XQ5OS-L,Red Chile - Yumbel,Yumbel,,-37.1333333,-72.5333333,,,VHF/FM,146.420,146.420,67,REGIÓN DEL BIOBÍO,,,1,Red Chile,,,,,,https://redchile.org/,,sur vhf simplex
-CE5MBM-L,Red Chile - Dichato,Dichato,,-36.6166667,-72.95,,,VHF/FM,146.500,146.500,123,REGIÓN DEL BIOBÍO,,,1,Red Chile,,,,,,https://redchile.org/,,sur vhf simplex
+CE5MBM-L,Red Chile - Dichato,Dichato,,-36.6166667,-72.95,,,VHF/FM,146.550,146.550,123,REGIÓN DEL BIOBÍO,,,1,Red Chile,,,,,,https://redchile.org/,,sur vhf simplex
 CE5AUC-R,Red Chile - Laja,Laja,,-37.2666667,-72.7,,,VHF/FM,147.500,147.500,123,REGIÓN DEL BIOBÍO,,,1,Red Chile,,,,,,https://redchile.org/,,sur vhf simplex
-CE7UQS-L,Red Chile - Temuco,Temuco,,-38.75,-72.6666667,,,VHF/FM,146.350,146.350,123,REGIÓN DE LA ARAUCANÍA,,,1,Red Chile,,,,,,https://redchile.org/,,sur vhf simplex
+CE6UQS-L,Red Chile - Temuco,Temuco,,-38.75,-72.6666667,,,VHF/FM,146.350,146.350,123,REGIÓN DE LA ARAUCANÍA,,,1,Red Chile,,,,,,https://redchile.org/,,sur vhf simplex
 XQ6RMG-L,Red Chile - Temuco,Temuco,,-38.75,-72.6666667,,,VHF/FM,147.350,147.350,146.2,REGIÓN DE LA ARAUCANÍA,,,1,Red Chile,,,,,,https://redchile.org/,,sur vhf simplex
 XQ6RMG-R,Red Chile - Temuco,Temuco,,-38.75,-72.6666667,,,VHF/FM,147.420,147.420,123,REGIÓN DE LA ARAUCANÍA,,,1,Red Chile,,,,,,https://redchile.org/,,sur vhf simplex
-CE6PHG-L,Red Chile - Villarrica,Villarrica,,-39.2666667,-72.2166667,,,VHF/FM,146.200,146.800,203.5,REGIÓN DE LA ARAUCANÍA,,,1,Red Chile,,,,,,https://redchile.org/,,sur vhf
+CE6PHG-L,Red Chile - Villarrica,Villarrica,,-39.2666667,-72.2166667,,,VHF/FM,146.200,146.200,203.5,REGIÓN DE LA ARAUCANÍA,,,1,Red Chile,,,,,,https://redchile.org/,,sur vhf simplex
 CE6ROX-L,Red Chile - Lautaro,Lautaro,,-38.5291667,-72.435,,,VHF/FM,146.200,146.800,203.5,REGIÓN DE LA ARAUCANÍA,,,1,Red Chile,,,,,,https://redchile.org/,,sur vhf
-CE6RCR-L,Red Chile - Valdivia,Valdivia,,-39.8,-73.2333333,,,VHF/FM,146.850,146.850,,REGIÓN DE LOS RÍOS,,,1,Red Chile,,,,,,https://redchile.org/,,los-rios vhf simplex
+CA6OGW-L,Red Chile - Río Bueno,Río Bueno,,-40.3337,-72.9568,,,VHF/FM,146.420,146.420,,REGIÓN DE LOS RÍOS,,,1,Red Chile,,,,,,https://redchile.org/,,los-rios vhf simplex
 CE7RVF-L,Red Chile - Puerto Varas,Puerto Varas,,-41.3166667,-72.9833333,,,VHF/FM,146.430,146.430,,REGIÓN DE LOS LAGOS,,,1,Red Chile,,,,,,https://redchile.org/,,los-lagos vhf simplex
-CD7LVC-L,Red Chile - Castro Chiloé,Castro Chiloé,,-42.4666667,-73.8,,,VHF/FM,146.420,146.420,,REGIÓN DE LOS LAGOS,,,1,Red Chile,,,,,,https://redchile.org/,,los-lagos vhf simplex
-CE7DNN-L,Red Chile - Tenaun Chiloé,Tenaun Chiloé,,-42.3666667,-73.7,,,VHF/FM,146.500,146.500,,REGIÓN DE LOS LAGOS,,,1,Red Chile,,,,,,https://redchile.org/,,los-lagos vhf simplex
-CE7DE-L,Red Chile - Queilén Chiloé,Queilén Chiloé,,-42.8666667,-73.4666667,,,VHF/FM,147.500,147.500,,REGIÓN DE LOS LAGOS,,,1,Red Chile,,,,,,https://redchile.org/,,los-lagos vhf simplex
-CE7VP-L,Red Chile - Quellón Chiloé,Quellón Chiloé,,-43.1,-73.6,,,VHF/FM,146.420,146.420,,REGIÓN DE LOS LAGOS,,,1,Red Chile,,,,,,https://redchile.org/,,los-lagos vhf simplex
+CA7LVC-L,Red Chile - Castro Chiloé,Castro Chiloé,,-42.4666667,-73.8,,,VHF/FM,146.420,146.420,,REGIÓN DE LOS LAGOS,,,1,Red Chile,,,,,,https://redchile.org/,,los-lagos vhf simplex
 CA7VHX-L,Red Chile - Ancud Chiloé,Ancud Chiloé,,-41.8666667,-73.8333333,,,VHF/FM,146.580,146.580,67,REGIÓN DE LOS LAGOS,,,1,Red Chile,,,,,,https://redchile.org/,,los-lagos vhf simplex
 CE8CAU-L,Red Chile - Punta Arenas,Punta Arenas,,-53.1669444,-70.9336111,,,VHF/FM,147.800,147.800,,REGIÓN DE MAGALLANES Y DE LA ANTÁRTICA CHILENA,,,1,Red Chile,,,,,,https://redchile.org/,,patagonia vhf simplex
-CE8RJN-L,Red Chile - Puerto Porvenir,Puerto Porvenir,,-53.3,-70.3666667,,,VHF/FM,147.540,147.540,,REGIÓN DE MAGALLANES Y DE LA ANTÁRTICA CHILENA,,,1,Red Chile,,,,,,https://redchile.org/,,patagonia vhf simplex
 CA7TWY-L,Red Echolink Chile - Puerto Montt,Puerto Montt,,-41.4666667,-72.9333333,,,VHF/FM,146.550,146.550,,REGIÓN DE LOS LAGOS,,,1,Red Echolink Chile,,,,,,https://echolinkchile.org/,,los-lagos vhf simplex
 CE4VYB-L,Red Echolink Chile - Chillán,Chillán,,-36.6,-72.1166667,,,VHF/FM,147.440,147.440,,REGIÓN DE NUBLE,,,1,Red Echolink Chile,,,,,,https://echolinkchile.org/,,centro vhf simplex
 CE4TAG-L,Red Echolink Chile - San Francisco de Mostazal,San Francisco de Mostazal,,-33.9833333,-70.7,,,VHF/FM,146.460,146.460,,REGIÓN DEL LIBERTADOR GENERAL BERNARDO O'HIGGINS,,,1,Red Echolink Chile,,,,,,https://echolinkchile.org/,,centro vhf simplex
