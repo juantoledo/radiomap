@@ -78,4 +78,4 @@ Código y datos bajo [Creative Commons Atribución-NoComercial-CompartirIgual 4.
 
 Uso, copia y modificación libres con atribución, siempre que no sea con fines comerciales; las versiones derivadas deben compartirse bajo la misma licencia. Para uso comercial, solicita permiso previo: 📧 [cd3dxz@gmail.com](mailto:cd3dxz@gmail.com).
 
-Desarrollado por [CD3DXZ](https://cd3dxz.radio).
+Desarrollado por [CA3DXZ](https://www.qrz.com/db/CA3DXZ).
