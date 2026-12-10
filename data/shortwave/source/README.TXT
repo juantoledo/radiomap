@@ -1420,7 +1420,7 @@ D) Codes used.
         g-Gannan (Hezuo) 34N58'30"-102E55
         gu-Gutian-Xincheng 26N34-118E44
         gx-Guangzhou XSQ 23N09'27"-113E30'51"
-        gy-Guiyang 26N25-106E36
+        gy-Guiyang 26N52'00"-106E43'31"
         gz-Guangzhou-Huadu (Guangdong) 23N24-113E14
         h-Hohhot "694" (Nei Menggu, CRI) 40N48-111E47
         ha-Hailar (Nei Menggu) 49N11-119E43
@@ -1766,6 +1766,7 @@ D) Codes used.
         e-Elburg 52N26-05E52
         he-Heerde 52N23-06E02
         k-Klazienaveen 52N44-06E59
+        kl-Kloosterzande (Radio Europa) 51N22-04E01
         m-Margraten 50N48-05E48
         n-Nijmegen 51N51-05E50
         o-Ouddorp, Goeree-Overflakkee island 51N48-03E54
@@ -2447,6 +2448,7 @@ D) Codes used.
         n-Novosibirsk / Oyash, (500 kW, 1000 kW) 55N31-83E45
         nc-Nalchik, Kabardino-Balkaria 43N31-43E38
         ne-Nevelsk, Sakhalin 46N31-141E51
+        nf-Naro-Fominsk 55N23-36E46
         ni-Nizhnevartovsk 60N57-76E29
         nk-Nizhnekamsk
         nm-Naryan-Mar 67N38-53E07
