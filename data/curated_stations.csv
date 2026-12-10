@@ -248,6 +248,7 @@ ZDMR La Serena,Zona DMR CL — La Serena,La Serena,Simplex VHF · CA2RDP,-29.902
 ZDMR Maipú,Zona DMR CL — Maipú,Maipú,UHF dúplex +5 MHz · CA3DPI,-33.5095,-70.7567,,,UHF/DMR,430.450,435.450,,REGIÓN METROPOLITANA DE SANTIAGO,,,,Zona DMR CL,1,,1,1 2,730 8730444,https://zonadmr.cl/nodos/,,rm uhf
 ZDMR Coronel,Zona DMR CL — Coronel,Coronel,Simplex VHF · CA5EHC,-37.0296,-73.1408,,,VHF/DMR,145.750,145.750,,REGIÓN DEL BIOBÍO,,,,Zona DMR CL,1,,1,2,730049 8730444,https://zonadmr.cl/nodos/,,sur vhf simplex
 ZDMR Curicó,Zona DMR CL — Curicó,Curicó,VHF dúplex +600 kHz · CE4UJP,-34.9828,-71.2394,,,VHF/DMR,147.180,147.780,,REGIÓN DEL MAULE,,,,Zona DMR CL,1,,1,1 2,730 7304 730911 73099 8730444,https://zonadmr.cl/nodos/,,centro vhf
+ZDMR La Reina,Zona DMR CL — La Reina,La Reina,VHF P25 Simplex · CE3TL,-33.4569,-70.5472,,,VHF/P25,145.162,145.162,,REGIÓN METROPOLITANA DE SANTIAGO,,,,Zona DMR CL,1,,1,,30444,https://zonadmr.cl/nodos/,,rm vhf simplex
 NAC EMRG 121.5,Nacional — EMRG (Emergencia / Guard — internacional H24),Chile,Nacional,-33.45,-70.65,,,VHF/AM (ATC),121.500,,,ATC — NACIONAL (Chile),,,,,,atc,,,,https://aipchile.dgac.gob.cl/,,aviones nacional vhf
 NAC TIBA 118.2,Nacional — TIBA (Aeródromos sin control — nacional),Chile,Nacional,-33.45,-70.65,,,VHF/AM (ATC),118.200,,,ATC — NACIONAL (Chile),,,,,,atc,,,,https://aipchile.dgac.gob.cl/,,aviones nacional vhf
 NAC AFIS 126.7,Nacional — AFIS (info vuelo — Valparaíso a Magallanes),Chile,Nacional,-33.45,-70.65,,,VHF/AM (ATC),126.700,,,ATC — NACIONAL (Chile),,,,,,atc,,,,https://aipchile.dgac.gob.cl/,,aviones nacional vhf
