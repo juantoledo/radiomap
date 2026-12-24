@@ -1,6 +1,6 @@
 /**
  * Map view — Leaflet map, circles, markers, sidebar, filters
- * Requires: conference-colors.js (buildConferenceColorMap), utils.js (escapeHtml, escapeAttr), data/data.js (NODES, REGION_COLORS, VERSION), location-filter.js (getVisibleNodeIndices), dmr-ui.js (buildDmrDetailHtml), export-csv.js, theme.js, help.js, station-display.js (hasStationFieldValue), station-service-icons.js (getStationServiceType, stationServiceIconInlineHtml, …), propagation-map.js (radiomapPropagation: overlay + leyenda dBm flotante en el mapa), global-groups.js (GLOBAL_GROUPS, classifyGlobalStation — shared with list.js)
+ * Requires: conference-colors.js (buildConferenceColorMap), utils.js (escapeHtml, escapeAttr), data/data.js (NODES, REGION_COLORS, VERSION), location-filter.js (getVisibleNodeIndices), export-csv.js, theme.js, help.js, station-display.js (hasStationFieldValue), station-detail-ui.js (buildStationDetailHtml, buildStationBadgesHtml, buildStationRfInlineHtml), station-service-icons.js (getStationServiceType, stationServiceIconInlineHtml, …), propagation-map.js (radiomapPropagation: overlay + leyenda dBm flotante en el mapa), global-groups.js (GLOBAL_GROUPS, classifyGlobalStation — shared with list.js)
  */
 (function() {
   if (typeof NODES === 'undefined' || !NODES.length) return;
@@ -500,11 +500,8 @@
         if (fieldShown(r.comuna)) locParts.push(escapeHtml(r.comuna));
         if (fieldShown(r.banda)) locParts.push(escapeHtml(r.banda));
         const locLine = locParts.length ? '<br><span class="rpt-tooltip-meta">' + locParts.join(' · ') + '</span>' : '';
-        const freqParts = [];
-        if (fieldShown(r.rx)) freqParts.push('RX ' + escapeHtml(String(r.rx)));
-        if (fieldShown(r.tx)) freqParts.push('TX ' + escapeHtml(String(r.tx)));
-        if (fieldShown(r.tono)) freqParts.push(escapeHtml(String(r.tono)) + ' Hz');
-        const freqLine = freqParts.length ? '<br><span class="rpt-tooltip-freq">' + freqParts.join(' · ') + '</span>' : '';
+        const rfInline = buildStationRfInlineHtml(r);
+        const freqLine = rfInline ? '<br>' + rfInline : '';
         const tooltipHtml = '<div class="rpt-tooltip-inner">' +
           sigLead + escapeHtml(r.signal) + (fieldShown(club) ? '<br><span class="rpt-tooltip-club">' + escapeHtml(club) + '</span>' : '') +
           locLine + freqLine + echolinkLine + dmrLine + userLine + '</div>';
@@ -585,10 +582,9 @@
     sbSig.textContent = 'Tu ubicación';
     sbSig.style.color = '#00d4ff';
     sbClub.textContent = lat.toFixed(5) + ', ' + lon.toFixed(5);
+    document.getElementById('sb-badges').innerHTML = '';
     body.innerHTML =
-      '<div class="sb-detail-grid">' +
-      '<div class="sb-row"><span class="sb-key">Filtro</span><span class="sb-val">Cerca de mí</span></div>' +
-      '</div>' +
+      '<div class="sd-sections"><section class="sd-section"><h3 class="sd-section__title">Filtro</h3>Cerca de mí</section></div>' +
       '<p class="sb-nearme-hint">No hay estaciones visibles aquí. Ajusta filtros o la búsqueda.</p>';
     if (typeof window.__radiomapCloseMapFilterSheet === 'function') window.__radiomapCloseMapFilterSheet();
     openSidebarAfterLayout(syncRadiomapMapUiToUrl);
@@ -903,62 +899,11 @@
       sbSig.textContent = r.signal;
       sbSig.style.color = color;
     }
-    var sbClubLine = [];
-    if (fieldShown(club)) sbClubLine.push(club);
-    if (fieldShown(r.region)) sbClubLine.push(r.region);
-    if (fieldShown(r.comuna)) sbClubLine.push(r.comuna);
-    document.getElementById('sb-club').textContent = sbClubLine.join(' · ');
+    document.getElementById('sb-club').textContent = fieldShown(club) ? club : '';
+    document.getElementById('sb-badges').innerHTML = buildStationBadgesHtml(r);
 
     const body = document.getElementById('sb-body');
-    const rows = [];
-    if (fieldShown(club)) rows.push(['CLUB', escapeHtml(club)]);
-    if (fieldShown(r.region)) rows.push(['Región', escapeHtml(r.region)]);
-    if (fieldShown(r.comuna)) rows.push(['COMUNA', escapeHtml(r.comuna)]);
-    if (fieldShown(r.banda)) {
-      rows.push([
-        'BANDA',
-        '<span style="color:' + (String(r.banda).startsWith('VHF') ? '#29abe2' : '#e91e8c') + '">' + r.banda + '</span>',
-      ]);
-    }
-    if (fieldShown(r.rx)) rows.push(['RX (MHz)', '<span class="sb-freq-val">' + escapeHtml(String(r.rx)) + '</span>']);
-    if (fieldShown(r.tx)) rows.push(['TX (MHz)', '<span class="sb-freq-val">' + escapeHtml(String(r.tx)) + '</span>']);
-    if (fieldShown(r.tono)) rows.push(['TONO', '<span class="sb-freq-val">' + escapeHtml(String(r.tono)) + ' Hz</span>']);
-    if (fieldShown(r.potencia)) rows.push(['POTENCIA', escapeHtml(String(r.potencia)) + ' W']);
-    if (fieldShown(r.ganancia)) rows.push(['GANANCIA', escapeHtml(String(r.ganancia)) + ' dBi']);
-    if (fieldShown(r.ubicacion)) rows.push(['UBICACIÓN', escapeHtml(r.ubicacion)]);
-    if (fieldShown(r.labels)) {
-      const labelsHtml =
-        typeof formatStationLabelsHtml === 'function'
-          ? formatStationLabelsHtml(r.labels)
-          : escapeHtml(String(r.labels));
-      rows.push(['ETIQUETAS', labelsHtml]);
-    }
-    if (fieldShown(r.notes)) {
-      const notesHtml = String(r.notes)
-        .split(/\r?\n/)
-        .map(function (line) {
-          return escapeHtml(line);
-        })
-        .join('<br>');
-      rows.push(['NOTAS', '<span class="sb-notes">' + notesHtml + '</span>']);
-    }
-    if (fieldShown(r.vence)) rows.push(['VENCE', escapeHtml(r.vence)]);
-    if (r.isEcholink) {
-      const ccf = (r.conference || '').trim();
-      rows.push(['ECHOLINK', '<span class="badge-echolink">Sí</span>' + (fieldShown(ccf) ? ' · ' + escapeHtml(ccf) : '')]);
-    }
-    if (r.isDMR && !r.isEcholink) {
-      const ccfD = (r.conference || '').trim();
-      rows.push([
-        'DMR',
-        typeof buildDmrDetailHtml === 'function'
-          ? buildDmrDetailHtml(r, 'sidebar')
-          : '<span class="badge-dmr">DMR</span>' +
-            (fieldShown(ccfD) ? ' · ' + escapeHtml(ccfD) : ''),
-      ]);
-    }
-
-    let html = '<div class="sb-detail-grid">' + rows.map(([k,v])=>'<div class="sb-row"><span class="sb-key">'+k+'</span><span class="sb-val">'+v+'</span></div>').join('') + '</div>';
+    let html = buildStationDetailHtml(r, 'sidebar');
 
     if (r._isUser) {
       html += '<div class="sb-user-actions">' +
@@ -975,11 +920,7 @@
       html += filteredNeighbors.map(n=>{
         const nb = NODES[n.idx];
         const nc = REGION_COLORS[nb.region]||'#5e35b1';
-        const freqPartsN = [];
-        if (fieldShown(nb.rx)) freqPartsN.push('RX ' + escapeHtml(String(nb.rx)));
-        if (fieldShown(nb.tx)) freqPartsN.push('TX ' + escapeHtml(String(nb.tx)));
-        if (fieldShown(nb.tono)) freqPartsN.push(escapeHtml(String(nb.tono)) + ' Hz');
-        const details = freqPartsN.join(' · ');
+        const rfInlineN = buildStationRfInlineHtml(nb);
         const rawClubN = (nb.nombre || getClubName(nb.signal) || '').trim();
         const metaPieces = [];
         if (fieldShown(rawClubN)) metaPieces.push(rawClubN);
@@ -988,9 +929,7 @@
         const metaHtml = metaLabel
           ? '<div class="neighbor-meta" title="' + escapeAttr(metaLabel) + '">' + escapeHtml(metaLabel) + '</div>'
           : '';
-        const detailsHtml = details
-          ? '<div class="neighbor-details"><span class="neighbor-freq-values">' + details + '</span></div>'
-          : '';
+        const detailsHtml = rfInlineN ? '<div class="neighbor-details">' + rfInlineN + '</div>' : '';
         const isSelected = n.idx === idx;
         const distStr = n.dist === 0 ? '0 km' : n.dist+' km';
         var neighborSvc = typeof stationServiceNeighborDotHtml === 'function' ? stationServiceNeighborDotHtml(nb, nc) : '';
@@ -1011,6 +950,9 @@
     }
 
     body.innerHTML = html;
+    // Se vuelve a dibujar con cada filtro: subir solo al cambiar de estación.
+    if (body.dataset.stationIdx !== String(idx)) body.scrollTop = 0;
+    body.dataset.stationIdx = String(idx);
     if (typeof window.__radiomapCloseMapFilterSheet === 'function') window.__radiomapCloseMapFilterSheet();
     var sbPanel = document.getElementById('sidebar');
     if (sbPanel && !sbPanel.classList.contains('open')) {

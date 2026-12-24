@@ -1,6 +1,6 @@
 /**
  * List view — table by region, filters, share
- * Requires: conference-colors.js (buildConferenceColorMap), utils.js (escapeHtml, escapeAttr), data/data.js (NODES, REGION_COLORS, VERSION), location-filter.js (getFilteredNodes), dmr-ui.js (buildDmrDetailHtml), share-view.js (buildShareViewURL), export-csv.js, theme.js, help.js, station-display.js (hasStationFieldValue), station-service-icons.js, global-groups.js (GLOBAL_GROUPS, classifyGlobalStation — shared with map.js)
+ * Requires: conference-colors.js (buildConferenceColorMap), utils.js (escapeHtml, escapeAttr), data/data.js (NODES, REGION_COLORS, VERSION), location-filter.js (getFilteredNodes), share-view.js (buildShareViewURL), export-csv.js, theme.js, help.js, station-display.js (hasStationFieldValue), station-detail-ui.js (buildStationDetailHtml, buildStationBadgesHtml, bandaClass, stationFreqUnit), station-service-icons.js, global-groups.js (GLOBAL_GROUPS, classifyGlobalStation — shared with map.js)
  */
 (function() {
   if (typeof NODES === 'undefined' || !NODES.length) return;
@@ -84,14 +84,6 @@
     _dist:     (a, b) => cmpNum(a._dist, b._dist),
   };
 
-  function bandaClass(banda) {
-    const b = banda || '';
-    if (b.includes('ATC') || b.includes('/AM')) return 'badge-air';
-    if (b === 'HF') return 'badge-hf';
-    if (b.includes('UHF')) return 'badge-uhf';
-    return 'badge-vhf';
-  }
-
   function safeWebsiteUrl(w) {
     w = (w || '').trim();
     if (!/^https?:\/\//i.test(w)) return '';
@@ -116,11 +108,6 @@
   let stationDetailLastFocus = null;
   let stationDetailCurrentSignal = null;
   let stationDetailCurrentNodeIdx = null;
-
-  function fmtVal(v) {
-    if (!fieldShown(v)) return '';
-    return String(v);
-  }
 
   function fieldShown(v) {
     if (typeof hasStationFieldValue === 'function') return hasStationFieldValue(v);
@@ -158,10 +145,11 @@
     const dialog = document.getElementById('station-detail-dialog');
     const titleEl = document.getElementById('station-detail-title');
     const subEl = document.getElementById('station-detail-sub');
+    const badgesEl = document.getElementById('station-detail-badges');
     const bodyEl = document.getElementById('station-detail-body');
     const mapLink = document.getElementById('station-detail-map-link');
     const shareBtn = document.getElementById('station-detail-share');
-    if (!overlay || !dialog || !titleEl || !subEl || !bodyEl || !mapLink || !shareBtn) return;
+    if (!overlay || !dialog || !titleEl || !subEl || !badgesEl || !bodyEl || !mapLink || !shareBtn) return;
 
     stationDetailCurrentSignal = signal;
     stationDetailCurrentNodeIdx = typeof r._idx === 'number' ? r._idx : NODES.indexOf(r);
@@ -188,83 +176,10 @@
       titleEl.classList.remove('station-detail-signal--with-web');
       titleEl.textContent = r.signal || '—';
     }
-    const subMainParts = [];
-    if (fieldShown(r.banda)) {
-      const bs = (r.banda || '').replace('/FM', '').trim();
-      if (bs) subMainParts.push(bs);
-    }
-    if (fieldShown(r.nombre)) subMainParts.push(String(r.nombre).trim());
-    const subParts = [];
-    if (r.isEcholink) {
-      const ccf = (r.conference || '').trim();
-      subParts.push('Echolink' + (fieldShown(ccf) ? ' · ' + ccf : ''));
-    }
-    if (r.isDMR && !r.isEcholink) {
-      const ccf = (r.conference || '').trim();
-      subParts.push('DMR' + (fieldShown(ccf) ? ' · ' + ccf : ''));
-    }
-    if (distKm != null) subParts.push('~' + distKm + ' km');
-    const left = subMainParts.join(' · ');
-    const right = subParts.join(' · ');
-    subEl.textContent = left && right ? left + ' · ' + right : (left || right);
-
-    const rows = [];
-    if (fieldShown(r.rx)) rows.push([['RX (MHz)', 'station-detail-freq'], r.rx + ' MHz']);
-    if (fieldShown(r.tx)) rows.push([['TX (MHz)', 'station-detail-freq'], r.tx + ' MHz']);
-    if (fieldShown(r.tono)) rows.push([['Tono (Hz)', 'station-detail-freq'], r.tono + ' Hz']);
-    if (fieldShown(r.banda)) rows.push([['Banda', ''], r.banda]);
-    if (fieldShown(r.potencia)) rows.push([['Potencia', ''], r.potencia + ' W']);
-    if (fieldShown(r.ganancia)) rows.push([['Ganancia', ''], fmtVal(r.ganancia)]);
-    if (fieldShown(r.region)) rows.push([['Región', ''], fmtVal(r.region)]);
-    if (fieldShown(r.comuna)) rows.push([['Comuna', ''], fmtVal(r.comuna)]);
-    if (fieldShown(r.ubicacion)) rows.push([['Ubicación', ''], fmtVal(r.ubicacion)]);
-    if (fieldShown(r.labels)) {
-      const labelsHtml =
-        typeof formatStationLabelsHtml === 'function'
-          ? formatStationLabelsHtml(r.labels)
-          : escapeHtml(String(r.labels));
-      rows.push([['Etiquetas', 'station-detail-grid-full'], labelsHtml, 'html']);
-    }
-    if (r.lat != null && r.lon != null && !isNaN(r.lat) && !isNaN(r.lon)) {
-      rows.push([['Lat / Lon', ''], r.lat.toFixed(5) + ', ' + r.lon.toFixed(5)]);
-    }
-    if (fieldShown(r.otorga)) rows.push([['Otorga', ''], fmtVal(r.otorga)]);
-    if (fieldShown(r.vence)) rows.push([['Vence', ''], fmtVal(r.vence)]);
-    if (fieldShown(r.notes)) {
-      const notesHtml = String(r.notes).split(/\r?\n/).map(function (line) {
-        return escapeHtml(line);
-      }).join('<br>');
-      rows.push([['Notas', 'station-detail-grid-full station-detail-notes'], notesHtml, 'html']);
-    }
-
-    if (r.isEcholink) {
-      const ccf = (r.conference || '').trim();
-      rows.push([
-        ['Echolink', 'station-detail-grid-full'],
-        '<span class="badge-echolink">Sí</span>' + (fieldShown(ccf) ? ' · ' + escapeHtml(ccf) : ''),
-        'html'
-      ]);
-    }
-    if (r.isDMR && !r.isEcholink) {
-      const dmrHtml =
-        typeof window.buildDmrDetailHtml === 'function'
-          ? window.buildDmrDetailHtml(r, 'modal')
-          : '<span class="badge-dmr">DMR</span>';
-      rows.push([['DMR', 'station-detail-dd-dmr'], dmrHtml, 'html']);
-    }
-
-    let dl = '<dl class="station-detail-grid">';
-    rows.forEach(function (row) {
-      const dt = row[0];
-      const label = Array.isArray(dt) ? dt[0] : dt;
-      const ddClass = Array.isArray(dt) && dt[1] ? dt[1] : '';
-      const val = row[1];
-      const asHtml = row[2] === 'html';
-      const inner = asHtml ? val : escapeHtml(val);
-      dl += '<dt>' + escapeHtml(label) + '</dt><dd' + (ddClass ? ' class="' + escapeHtml(ddClass) + '"' : '') + '>' + inner + '</dd>';
-    });
-    dl += '</dl>';
-    bodyEl.innerHTML = dl;
+    subEl.textContent = fieldShown(r.nombre) ? String(r.nombre).trim() : '';
+    badgesEl.innerHTML = buildStationBadgesHtml(r, { distKm: distKm });
+    bodyEl.innerHTML = buildStationDetailHtml(r, 'modal');
+    bodyEl.scrollTop = 0;
 
     if (r._isUser) {
       var userActionsWrap = document.createElement('div');
@@ -342,6 +257,8 @@
     stationDetailCurrentSignal = null;
     stationDetailCurrentNodeIdx = null;
     if (bodyEl) bodyEl.innerHTML = '';
+    const badgesEl = document.getElementById('station-detail-badges');
+    if (badgesEl) badgesEl.innerHTML = '';
     try {
       if (stationDetailLastFocus && typeof stationDetailLastFocus.focus === 'function') {
         stationDetailLastFocus.focus();
@@ -434,6 +351,13 @@
     if (nextIdx < 0 || nextIdx >= ordered.length) return;
     const nextRow = ordered[nextIdx];
     openStationDetail(nextRow.signal, nextRow._idx, 'list_nav');
+  }
+
+  /** Las columnas dicen «MHz»; la radiodifusión AM va en kHz y lo indica en la celda. */
+  function freqCellHtml(r, v) {
+    if (!fieldShown(v)) return '';
+    const unit = stationFreqUnit(r);
+    return escapeHtml(String(v)) + (unit === 'MHz' ? '' : ' <span class="cell-freq-unit">' + unit + '</span>');
   }
 
   /** GLOBAL zone (HF nets, CB channels, international nets): grouped/collapsible instead of the standard region table, mirroring scripts/map.js's Global panel. */
@@ -580,8 +504,8 @@
         html += `<tr class="rpt-row${userRowClass}" tabindex="0" data-signal="${sigAttr}" data-node-idx="${r._idx}"${svcDataAttr(r)}>
           <td class="cell-signal" data-label="Señal"><span class="cell-signal-left">${nameTitle}<span class="cell-signal-main">${sigLead}<span class="cell-signal-call">${escapeHtml(r.signal || '—')}</span>${webLink} ${echolinkBadge}${dmrBadge}${svcBadge}${userBadge}</span>${bandaBadge}</span>${shareBtn}</td>
           ${distCell}
-          <td class="cell-freq freq-rx${cellEmptyClass(r.rx)}" data-label="RX (MHz)">${fieldShown(r.rx) ? r.rx : ''}</td>
-          <td class="cell-freq freq-tx${cellEmptyClass(r.tx)}" data-label="TX (MHz)">${fieldShown(r.tx) ? r.tx : ''}</td>
+          <td class="cell-freq freq-rx${cellEmptyClass(r.rx)}" data-label="RX (MHz)">${freqCellHtml(r, r.rx)}</td>
+          <td class="cell-freq freq-tx${cellEmptyClass(r.tx)}" data-label="TX (MHz)">${freqCellHtml(r, r.tx)}</td>
           <td class="cell-tone${cellEmptyClass(r.tono)}" data-label="Tono">${fieldShown(r.tono) ? escapeHtml(String(r.tono)) : ''}</td>
           <td class="cell-pot${cellEmptyClass(r.potencia)}" data-label="Pot. W">${fieldShown(r.potencia) ? r.potencia + ' W' : ''}</td>
           <td class="cell-club${clubEmpty ? ' cell-empty' : ''}" data-label="Club / Titular">${clubStrong}${clubSmall}</td>

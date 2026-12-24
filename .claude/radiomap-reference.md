@@ -73,6 +73,7 @@ Generated at deploy by `scripts/build-freq-api.py`, never committed. Contract (s
 | `list.js` | Lista table, detail, mobile cards |
 | `dmr-ui.js` | DMR chips / blocks in shared UI |
 | `station-display.js` | Field visibility / empty helpers |
+| `station-detail-ui.js` | Shared station detail (map sidebar + list dialog): RX/TX/tone tiles (`stationRfModel`, `buildStationRfHtml`), compact RF line (`buildStationRfInlineHtml`), badges and sections; AM in kHz |
 | `location-filter.js` | Near me, filters, URL/session restore |
 | `share-view.js` | Build share URLs, copy/share handlers |
 | `export-csv.js` | Generic CSV download (Spanish headers, all fields) |
