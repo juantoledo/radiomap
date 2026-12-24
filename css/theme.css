@@ -5039,6 +5039,7 @@ html[data-theme="light"] .route-toggle-btn[aria-pressed="true"] {
 }
 .route-toggle-btn:disabled,
 .global-toggle-btn:disabled,
+.broadcast-toggle-btn[hidden] { display: none !important; }
 .broadcast-toggle-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;

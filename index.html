@@ -11,14 +11,14 @@
 <link rel="icon" href="images/favicon.svg?v=__VERSION__" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/favicon-og.png?v=__VERSION__">
 <link rel="manifest" href="manifest.json?v=__VERSION__">
-<title>Radiomap — Mapa de estaciones de radioaficionados en Chile</title>
-<meta name="description" content="Mapa de estaciones de radioaficionados en Chile: círculos orientativos y propagación por estación, filtros y búsqueda.">
+<title>Radiomap — Mapa de estaciones de radioaficionados en Chile y Argentina</title>
+<meta name="description" content="Mapa de estaciones de radioaficionados en Chile y Argentina: círculos orientativos y propagación por estación, filtros y búsqueda.">
 <meta name="theme-color" content="#0d1520">
 <link rel="canonical" href="https://www.radiomap.cl/">
 <meta property="og:site_name" content="Radiomap">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Radiomap — Mapa de estaciones de radioaficionados en Chile">
-<meta property="og:description" content="Mapa de estaciones de radioaficionados en Chile: círculos orientativos y propagación, filtros y búsqueda.">
+<meta property="og:title" content="Radiomap — Mapa de estaciones de radioaficionados en Chile y Argentina">
+<meta property="og:description" content="Mapa de estaciones de radioaficionados en Chile y Argentina: círculos orientativos y propagación, filtros y búsqueda.">
 <meta property="og:url" content="https://www.radiomap.cl/">
 <meta property="og:image" content="https://www.radiomap.cl/images/favicon-og.png?v=__VERSION__">
 <meta property="og:image:secure_url" content="https://www.radiomap.cl/images/favicon-og.png?v=__VERSION__">
@@ -28,8 +28,8 @@
 <meta property="og:image:alt" content="Radiomap — logotipo">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Radiomap — Mapa de estaciones de radioaficionados en Chile">
-<meta name="twitter:description" content="Mapa de estaciones de radioaficionados en Chile: círculos orientativos y propagación, filtros y búsqueda.">
+<meta name="twitter:title" content="Radiomap — Mapa de estaciones de radioaficionados en Chile y Argentina">
+<meta name="twitter:description" content="Mapa de estaciones de radioaficionados en Chile y Argentina: círculos orientativos y propagación, filtros y búsqueda.">
 <meta name="twitter:image" content="https://www.radiomap.cl/images/favicon-og.png?v=__VERSION__">
 <meta name="twitter:image:alt" content="Radiomap — logotipo">
 <meta name="twitter:site" content="@radiomap_cl">
@@ -38,9 +38,9 @@
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "Radiomap",
-  "alternateName": "Radiomap Chile",
+  "alternateName": "Radiomap Chile y Argentina",
   "url": "https://www.radiomap.cl/",
-  "description": "Mapa de estaciones de radioaficionados en Chile: círculos orientativos, propagación por estación, filtros y búsqueda.",
+  "description": "Mapa de estaciones de radioaficionados en Chile y Argentina: círculos orientativos, propagación por estación, filtros y búsqueda.",
   "inLanguage": "es-CL"
 }
 </script>
@@ -48,13 +48,13 @@
 {
   "@context": "https://schema.org",
   "@type": "Dataset",
-  "name": "Estaciones de radioaficionados en Chile",
-  "description": "Listado curado de estaciones de radioaficionados en Chile (VHF/UHF/HF), incluyendo redes Echolink y DMR, por región.",
+  "name": "Estaciones de radioaficionados en Chile y Argentina",
+  "description": "Listado curado de estaciones de radioaficionados en Chile y Argentina (VHF/UHF/HF), incluyendo redes Echolink y DMR, por región o provincia.",
   "url": "https://www.radiomap.cl/",
-  "spatialCoverage": {
-    "@type": "Place",
-    "name": "Chile"
-  },
+  "spatialCoverage": [
+    { "@type": "Country", "name": "Chile" },
+    { "@type": "Country", "name": "Argentina" }
+  ],
   "creator": {
     "@type": "Organization",
     "name": "Radiomap"
@@ -93,7 +93,7 @@
 <script defer src="scripts/coach-marks.js?v=__VERSION__"></script>
 </head>
 <body class="page-map">
-<h1 class="sr-only">Radiomap — Mapa de estaciones de radioaficionados en Chile</h1>
+<h1 class="sr-only">Radiomap — Mapa de estaciones de radioaficionados en Chile y Argentina</h1>
 <div id="app">
 
 <!-- HEADER -->

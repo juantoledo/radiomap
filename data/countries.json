@@ -28,5 +28,41 @@
       { "name": "REGIÓN DE MAGALLANES Y DE LA ANTÁRTICA CHILENA", "color": "#1565c0" },
       { "name": "ATC — NACIONAL (Chile)", "color": "#546e7a" }
     ]
+  },
+  "AR": {
+    "name": "Argentina",
+    "regionLabel": "Provincia",
+    "regionLabelPlural": "provincias",
+    "regionAllLabel": "Todas las provincias",
+    "localityLabel": "Localidad",
+    "timeZone": "America/Argentina/Buenos_Aires",
+    "view": [[-55, -73.6], [-21.8, -53.6]],
+    "bounds": [[-55.2, -73.6], [-21.7, -53.5]],
+    "regions": [
+      { "name": "BUENOS AIRES", "color": "#1e88e5" },
+      { "name": "CATAMARCA", "color": "#8d6e63" },
+      { "name": "CHACO", "color": "#c0a000" },
+      { "name": "CHUBUT", "color": "#00838f" },
+      { "name": "CIUDAD AUTÓNOMA DE BUENOS AIRES", "color": "#7e57c2" },
+      { "name": "CÓRDOBA", "color": "#e53935" },
+      { "name": "CORRIENTES", "color": "#43a047" },
+      { "name": "ENTRE RÍOS", "color": "#ff6b35" },
+      { "name": "FORMOSA", "color": "#d81b60" },
+      { "name": "JUJUY", "color": "#9b59b6" },
+      { "name": "LA PAMPA", "color": "#7cb342" },
+      { "name": "LA RIOJA", "color": "#d84315" },
+      { "name": "MENDOZA", "color": "#8e24aa" },
+      { "name": "MISIONES", "color": "#00a86b" },
+      { "name": "NEUQUÉN", "color": "#29abe2" },
+      { "name": "RÍO NEGRO", "color": "#00897b" },
+      { "name": "SALTA", "color": "#f7931e" },
+      { "name": "SAN JUAN", "color": "#e91e8c" },
+      { "name": "SAN LUIS", "color": "#5c6bc0" },
+      { "name": "SANTA CRUZ", "color": "#0288d1" },
+      { "name": "SANTA FE", "color": "#f4511e" },
+      { "name": "SANTIAGO DEL ESTERO", "color": "#a1887f" },
+      { "name": "TIERRA DEL FUEGO", "color": "#1976d2" },
+      { "name": "TUCUMÁN", "color": "#ec407a" }
+    ]
   }
 }

@@ -1,7 +1,7 @@
 {
-  "name": "Radiomap — Repetidoras de radioaficionados en Chile",
+  "name": "Radiomap — Repetidoras de radioaficionados en Chile y Argentina",
   "short_name": "Radiomap",
-  "description": "Mapa y lista de repetidoras de radioaficionados en Chile: filtros, búsqueda y propagación por estación.",
+  "description": "Mapa y lista de repetidoras de radioaficionados en Chile y Argentina: filtros, búsqueda y propagación por estación.",
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",

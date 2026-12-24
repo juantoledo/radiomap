@@ -16,13 +16,19 @@ Archivos de datos para el mapa y la lista de repetidoras.
 
 ## Origen y curación
 
-Los datos parten de **registros públicos de regulación** del espectro en Chile y pueden curarse en `curated_stations.csv` para corregir errores (coordenadas, frecuencias, nombres, etc.).
+Los datos parten de **registros públicos de regulación** del espectro en Chile (SUBTEL) y Argentina (ENACOM) y pueden curarse en `curated_stations.csv` para corregir errores (coordenadas, frecuencias, nombres, etc.).
 
 Adicionalmente, el workflow [`sync-node-sources.yml`](../.github/workflows/sync-node-sources.yml) corre a diario (y manualmente vía `workflow_dispatch`): por cada `name,url,country` listado en [`.github/sync-sources.csv`](../.github/sync-sources.csv) (ej. Red Chile, RCDR), renderiza esa URL, usa Claude ([`anthropics/claude-code-action`](https://github.com/anthropics/claude-code-action), prompt en [`.github/prompts/sync-node-sources.md`](../.github/prompts/sync-node-sources.md)) para proponer altas/cambios en las filas de esa red (matching por `nombre`/`conference`), valida la estructura con `scripts/ci/validate-csv.py`, y abre un único **pull request** combinado (nunca hace push directo a `main`). Todo cambio propuesto por el bot requiere revisión humana antes de mergear. **Para agregar una fuente nueva, basta con agregar una fila a `.github/sync-sources.csv`.** Requiere el secret `ANTHROPIC_API_KEY`; el paso pasa `github_token` explícitamente para que `claude-code-action` use el token del propio workflow en vez de requerir la Claude Code GitHub App instalada en el repo.
 
+### Argentina (ENACOM)
+
+Las repetidoras de Argentina vienen del listado del registro público de ENACOM (mayo de 2026, 258 repetidoras). Se importan con `python scripts/import-enacom-repeaters.py <listado.xlsx>` (requiere `openpyxl`, solo en local), que agrega las que falten sin tocar las ya publicadas e informa las correcciones que aplica. El `.xlsx` va en `external_raw_sources/`, que está en `.gitignore`: **no subirlo**, contiene domicilios particulares.
+
+**Privacidad:** de los titulares **particulares** se publican indicativo, nombre, localidad y provincia. No se publica su domicilio (solo cerros, rutas o parajes sin número) y las coordenadas se redondean a 2 decimales (~1 km), con la nota «Ubicación aproximada.». Las filas de radio clubes van completas. Mantener esta regla al editar a mano o al agregar otra fuente.
+
 ### Licencia de los datos
 
-Los hechos base (indicativos, frecuencias, coordenadas de registro) provienen de registros públicos de la SUBTEL y no son propiedad de este proyecto. La **compilación curada y enriquecida** en `curated_stations.csv` (correcciones, notas, campos DMR/Echolink, datos de propagación, etc.) está cubierta por la licencia del repositorio — ver [`LICENSE`](../LICENSE) en la raíz (CC BY-NC-SA 4.0: uso libre con atribución, sin fines comerciales sin permiso previo).
+Los hechos base (indicativos, frecuencias, coordenadas de registro) provienen de registros públicos de la SUBTEL y de ENACOM y no son propiedad de este proyecto. La **compilación curada y enriquecida** en `curated_stations.csv` (correcciones, notas, campos DMR/Echolink, datos de propagación, etc.) está cubierta por la licencia del repositorio — ver [`LICENSE`](../LICENSE) en la raíz (CC BY-NC-SA 4.0: uso libre con atribución, sin fines comerciales sin permiso previo).
 
 ---
 
@@ -134,7 +140,7 @@ El país es el nivel superior de la app: el visitante ve uno a la vez (o «Todos
 2. **Estaciones** — filas en `curated_stations.csv` con ese `country`. Donde el indicativo no sea único (ATC, canales), distinguir la `signal` (p. ej. con el código OACI).
 3. **Regenerar y validar** — `python scripts/ci/validate-csv.py` y `python scripts/csv-to-datajs.py`; revisar mapa, lista y estadísticas con el selector.
 4. **Opcional** — fuentes del bot en `.github/sync-sources.csv` (columna `country`), y búsqueda por localidad: agregar lugares a `comunas.js` con `country` (sin él se consideran de Chile).
-5. **Textos** — con el segundo país, títulos, descripciones, Open Graph/JSON-LD, `manifest.json` y la ayuda (`help.js`) dejan de decir solo «Chile».
+5. **Textos** — nombrar el país nuevo en títulos, descripciones, Open Graph/JSON-LD, `manifest.json` y la ayuda (`help.js`), que hoy dicen «Chile y Argentina».
 
 ---
 

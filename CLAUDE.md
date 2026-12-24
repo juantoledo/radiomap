@@ -1,6 +1,6 @@
 # Radiomap
 
-Static site for Chile ham repeaters (map + list). **No bundler**; Leaflet + vanilla JS; data ships as [`data/data.js`](data/data.js).
+Static site for Chile and Argentina ham repeaters (map + list). **No bundler**; Leaflet + vanilla JS; data ships as [`data/data.js`](data/data.js).
 
 Scopes: `scripts/*.js`, `data/*`, `css/theme.css`, `*.html`, `.github/workflows/*.yml`
 
@@ -18,6 +18,7 @@ Scopes: `scripts/*.js`, `data/*`, `css/theme.css`, `*.html`, `.github/workflows/
 9. **API por frecuencia** — [`scripts/build-freq-api.py`](scripts/build-freq-api.py) genera `api/v1/freq/{kHz}.json` + `api/v1/index.json` desde `data.js` y `shortwave.js` **solo en deploy** (ambos workflows); `api/` está en `.gitignore`, no lo commitees. Clave = kHz entero redondeado; banda `AM` en kHz, el resto en MHz (rangos validados por banda: el build falla si un valor no calza). Los campos de NODE publicados son una **lista blanca** (`STATION_FIELDS`): una columna nueva del CSV no aparece en la API hasta agregarla ahí. El contrato es público (`v1`); cambios incompatibles → `v2`. Tests: `python scripts/ci/test_freq_api.py`. Contrato: [`README.md`](README.md) → «API por frecuencia».
 
 10. **País (nivel superior)** — Columna `country` (ISO, vacía solo con `region=GLOBAL`) + registro [`data/countries.json`](data/countries.json) (regiones con orden y color, etiquetas, `view`, `bounds`, zona horaria), incrustado en `data.js` como `COUNTRIES`. Toda la lógica está en [`scripts/countries.js`](scripts/countries.js) (`radiomapCountry`): no escribir regiones, límites ni «Chile» en otros scripts, y no comparar `region === 'GLOBAL'` a mano (`isNationalOrGlobal`). El alcance se aplica en `nodeMatchesFilterCriteria`; quien recorra `NODES` sin pasar por ahí debe usar `isInCountryScope`. Cambiar de país recarga la página. El selector solo aparece con estaciones de 2+ países. Reglas en [`scripts/ci/validate-csv.py`](scripts/ci/validate-csv.py). Tests: `node scripts/ci/test_countries.js`, `python scripts/ci/test_countries.py` (corren en deploy). Agregar un país: [`data/README.md`](data/README.md) → «Países».
+11. **Argentina (ENACOM) y privacidad** — Las filas `AR` se importan con [`scripts/import-enacom-repeaters.py`](scripts/import-enacom-repeaters.py) (reejecutable; tests: `python scripts/ci/test_import_enacom.py`, corren en deploy). De titulares **particulares** nunca publicar domicilio ni coordenadas exactas: van a 2 decimales con la nota «Ubicación aproximada.»; no «corregirlas». Los listados crudos van en `external_raw_sources/` (ignorado por git): no commitearlos ni copiar sus domicilios a código, tests, commits o PR. Detalle: [`data/README.md`](data/README.md) → «Argentina (ENACOM)».
 
 ## Stack and layout
 

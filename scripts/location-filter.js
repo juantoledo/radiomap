@@ -27,7 +27,12 @@ function isBroadcastVisible() {
 
 function syncBroadcastToggleButton() {
   var btn = document.getElementById('btn-broadcast-toggle');
-  if (btn) btn.setAttribute('aria-pressed', broadcastVisible ? 'true' : 'false');
+  if (!btn) return;
+  btn.setAttribute('aria-pressed', broadcastVisible ? 'true' : 'false');
+  // Sin emisoras AM/FM en el país activo, el botón no haría nada.
+  btn.hidden = !NODES.some(function (r) {
+    return (r.serviceType || '').toLowerCase() === 'broadcast' && radiomapCountry.isInCountryScope(r);
+  });
 }
 window.syncBroadcastToggleButton = syncBroadcastToggleButton;
 

@@ -58,7 +58,7 @@ var HELP_OVERLAY_HTML =
   '<div class="help-modal-body">' +
   '<section class="help-section" id="help-sec-1">' +
   '<h3>1. Qué es Radiomap</h3>' +
-  '<p><strong>Mapa + lista</strong> de repetidoras, <strong>Echolink</strong> y <strong>DMR</strong> en Chile. Datos públicos de regulación y <strong>curación</strong> en el repo. <strong>No reemplaza</strong> autorización ni ficha oficial del titular.</p>' +
+  '<p><strong>Mapa + lista</strong> de repetidoras, <strong>Echolink</strong> y <strong>DMR</strong> en Chile y Argentina. Datos públicos de regulación (SUBTEL y ENACOM) y <strong>curación</strong> en el repo. <strong>No reemplaza</strong> autorización ni ficha oficial del titular.</p>' +
   '</section>' +
   '<section class="help-section" id="help-sec-2">' +
   '<h3>2. Radioafición</h3>' +
@@ -67,10 +67,11 @@ var HELP_OVERLAY_HTML =
   '<section class="help-section" id="help-sec-3">' +
   '<h3>3. Uso rápido</h3>' +
   '<ul>' +
+  '<li><strong>País</strong> — elige Chile, Argentina o todos en la cabecera (en el teléfono, dentro del menú ☰). De Argentina solo hay repetidoras por ahora; AM/FM, ATC, Echolink, DMR y propagación son de Chile. Las repetidoras de titulares particulares muestran una ubicación aproximada.</li>' +
   '<li><strong>Mapa</strong> — tema ☽, filtros (☰ <span class="material-symbols-outlined help-inline-icon" aria-hidden="true">tune</span> en chico), clic en estación → panel y vecinos. <strong>Cerca de mí</strong> / <span class="material-symbols-outlined help-inline-icon" aria-hidden="true">my_location</span> y radio km.</li>' +
   '<li><strong>Ruta</strong> — <span class="material-symbols-outlined help-inline-icon" aria-hidden="true">route</span> ingresa origen y destino (texto o clic en el mapa) y ajusta el corredor; el mapa resalta las repetidoras dentro del trayecto y aplica los filtros activos.</li>' +
   '<li><strong>Onda corta</strong> — <span class="material-symbols-outlined help-inline-icon" aria-hidden="true">settings_input_antenna</span> muestra en el mapa mundial las emisoras internacionales probablemente al aire ahora (horarios <a href="http://www.eibispace.de/" target="_blank" rel="noopener">EiBi</a>), con filtros de selección múltiple por zona objetivo («Dirigidas a»), banda e idioma. En la lista, el mismo botón agrega la sección «Onda corta» por banda, con las frecuencias al aire y las que comienzan en la próxima hora, y los mismos filtros (la selección se mantiene entre mapa y lista). Oírlas depende de la propagación.</li>' +
-  '<li><strong>Lista</strong> — misma búsqueda y filtros; tabla por región.</li>' +
+  '<li><strong>Lista</strong> — misma búsqueda y filtros; tabla por región o provincia.</li>' +
   '<li><strong>CSV</strong> y <strong>compartir</strong> en la cabecera (enlace con filtros; captura opcional desde el mapa).</li>' +
   '<li><strong>Mis Estaciones</strong> — agrega, edita y elimina estaciones propias (ícono <span class="material-symbols-outlined help-inline-icon" aria-hidden="true">star</span> en la cabecera). Se guardan en el navegador; <strong>exporta el CSV</strong> para no perderlas. Los datos son responsabilidad del operador.</li>' +
   '</ul>' +
