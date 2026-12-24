@@ -1744,7 +1744,7 @@ html[data-theme="light"] .btn-toggle-propagation[aria-pressed="true"] {
   color: var(--text-dim);
 }
 .sd-list { display: grid; gap: 4px; }
-.sd-item { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.sd-item { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); gap: 10px; align-items: baseline; }
 .sd-item dt { color: var(--text-dim); }
 .sd-item dd { min-width: 0; overflow-wrap: anywhere; }
 .sd-section .badge-echolink,

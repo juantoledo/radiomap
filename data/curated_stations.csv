@@ -2165,3 +2165,7 @@ LW1ECF,MARIO DANIEL VIOZZI,BAHÍA BLANCA,,-38.74,-62.23,,,VHF/FM,146.820,146.220
 LW3DYZ,MIGUEL ANGEL TOCCI,CHASCOMÚS,,-35.58,-58.01,,,VHF/FM,147.330,147.930,82.5,AR,BUENOS AIRES,,,,,,,,,,,Ubicación aproximada.,
 LW3HLM,HEBE LAURA MUNINI,CÓRDOBA,,-31.41,-64.20,,,VHF/FM,147.125,147.725,67,AR,CÓRDOBA,,,,,,,,,,,Ubicación aproximada.,
 LW6DNF,PABLO MARTIN DAIX,MAR DEL PLATA,,-38.02,-57.53,,,UHF/FM,433.300,438.300,88.5,AR,BUENOS AIRES,,,,,,,,,,,Ubicación aproximada.,
+OA4O R1,RADIO CLUB PERUANO,LIMA,,-12.09,-77.02,,,VHF/FM,146.960,146.360,82.5,PE,LIMA,,,,,,,,,,https://www.oa4o.pe/repetidoras/,Ubicación aproximada: sede del club; emplazamiento no publicado.,
+OA4O R2,RADIO CLUB PERUANO,LIMA,,-12.09,-77.02,,,VHF/FM,147.050,147.650,82.5,PE,LIMA,,,,,,,,,,https://www.oa4o.pe/repetidoras/,Boletín del club los martes. Ubicación aproximada: sede del club; emplazamiento no publicado.,
+OA4O R3,RADIO CLUB PERUANO,LIMA,,-12.09,-77.02,,,VHF/FM,146.880,146.280,82.5,PE,LIMA,,,,,1,,1,,,https://www.oa4o.pe/repetidoras/,Modo dual: FM analógica (tono 82.5) y DMR. Ubicación aproximada: sede del club; emplazamiento no publicado.,
+OA4O UHF,RADIO CLUB PERUANO,LIMA,,-12.09,-77.02,,,UHF/FM,439.500,434.500,82.5,PE,LIMA,,,,,,,,,,https://www.oa4o.pe/repetidoras/,Ubicación aproximada: sede del club; emplazamiento no publicado.,

@@ -48,4 +48,4 @@ Se ejecuta automáticamente en CI antes del deploy.
 
 Columnas (orden): ver `data/README.md` — incluye `isEcholink`, `conference`, `isDMR`, `color`, `slot`, `tg`, `website`, etc.
 
-Los datos parten de registros públicos de regulación del espectro en Chile y Argentina y pueden curarse para corregir errores de la fuente.
+Los datos parten de registros públicos de regulación del espectro en Chile y Argentina, y de lo que publican los radio clubes (Perú), y pueden curarse para corregir errores de la fuente.

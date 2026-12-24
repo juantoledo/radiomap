@@ -64,5 +64,42 @@
       { "name": "TIERRA DEL FUEGO", "color": "#1976d2" },
       { "name": "TUCUMÁN", "color": "#ec407a" }
     ]
+  },
+  "PE": {
+    "name": "Perú",
+    "regionLabel": "Departamento",
+    "regionLabelPlural": "departamentos",
+    "regionAllLabel": "Todos los departamentos",
+    "localityLabel": "Distrito",
+    "timeZone": "America/Lima",
+    "view": [[-18.3, -81.3], [-0.1, -68.7]],
+    "bounds": [[-18.4, -81.4], [0.1, -68.6]],
+    "regions": [
+      { "name": "AMAZONAS", "color": "#43a047" },
+      { "name": "ÁNCASH", "color": "#1e88e5" },
+      { "name": "APURÍMAC", "color": "#8d6e63" },
+      { "name": "AREQUIPA", "color": "#f4511e" },
+      { "name": "AYACUCHO", "color": "#9b59b6" },
+      { "name": "CAJAMARCA", "color": "#c0a000" },
+      { "name": "CALLAO", "color": "#29abe2" },
+      { "name": "CUSCO", "color": "#ff6b35" },
+      { "name": "HUANCAVELICA", "color": "#5c6bc0" },
+      { "name": "HUÁNUCO", "color": "#7cb342" },
+      { "name": "ICA", "color": "#f7931e" },
+      { "name": "JUNÍN", "color": "#00897b" },
+      { "name": "LA LIBERTAD", "color": "#ec407a" },
+      { "name": "LAMBAYEQUE", "color": "#d84315" },
+      { "name": "LIMA", "color": "#e53935" },
+      { "name": "LORETO", "color": "#00a86b" },
+      { "name": "MADRE DE DIOS", "color": "#26a69a" },
+      { "name": "MOQUEGUA", "color": "#a1887f" },
+      { "name": "PASCO", "color": "#7e57c2" },
+      { "name": "PIURA", "color": "#0288d1" },
+      { "name": "PUNO", "color": "#8e24aa" },
+      { "name": "SAN MARTÍN", "color": "#9e9d24" },
+      { "name": "TACNA", "color": "#d81b60" },
+      { "name": "TUMBES", "color": "#00838f" },
+      { "name": "UCAYALI", "color": "#1976d2" }
+    ]
   }
 }

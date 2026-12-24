@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/data%20pipeline-Python-3776AB?logo=python&logoColor=white)](scripts/csv-to-datajs.py)
 [![GitHub Pages](https://img.shields.io/badge/hosted-GitHub%20Pages-222?logo=githubpages&logoColor=white)](https://www.radiomap.cl/)
 
-Mapa interactivo de repetidoras, Echolink y DMR en Chile y Argentina.  
+Mapa interactivo de repetidoras, Echolink y DMR en Chile, Argentina y Perú.  
 Sitio estático — sin framework, sin bundler. Leaflet + vanilla JS.
 
 🌐 **[radiomap.cl](https://www.radiomap.cl/)**
@@ -33,7 +33,7 @@ Sitio estático — sin framework, sin bundler. Leaflet + vanilla JS.
 
 ## Datos
 
-- Fuente: [`data/curated_stations.csv`](data/curated_stations.csv) — curación manual sobre registros públicos de la SUBTEL (Chile) y de ENACOM (Argentina, listado de mayo de 2026).
+- Fuente: [`data/curated_stations.csv`](data/curated_stations.csv) — curación manual sobre registros públicos de la SUBTEL (Chile) y de ENACOM (Argentina, listado de mayo de 2026), más las repetidoras que publica el [Radio Club Peruano](https://www.oa4o.pe/repetidoras/).
 - Generado: [`data/data.js`](data/data.js) — producido por [`scripts/csv-to-datajs.py`](scripts/csv-to-datajs.py).
 - Los datos **no reemplazan** la ficha oficial del titular ni la autorización de la SUBTEL o de ENACOM.
 

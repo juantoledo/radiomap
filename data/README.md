@@ -26,6 +26,10 @@ Las repetidoras de Argentina vienen del listado del registro público de ENACOM 
 
 **Privacidad:** de los titulares **particulares** se publican indicativo, nombre, localidad y provincia. No se publica su domicilio (solo cerros, rutas o parajes sin número) y las coordenadas se redondean a 2 decimales (~1 km), con la nota «Ubicación aproximada.». Las filas de radio clubes van completas. Mantener esta regla al editar a mano o al agregar otra fuente.
 
+### Perú
+
+Las repetidoras de Lima (`OA4O R1`, `R2`, `R3` y `UHF`) vienen de la [página del Radio Club Peruano](https://www.oa4o.pe/repetidoras/). El club no publica los emplazamientos: las coordenadas son las de su sede, a 2 decimales, y así lo dicen sus notas. Corregirlas cuando se confirmen.
+
 ### Licencia de los datos
 
 Los hechos base (indicativos, frecuencias, coordenadas de registro) provienen de registros públicos de la SUBTEL y de ENACOM y no son propiedad de este proyecto. La **compilación curada y enriquecida** en `curated_stations.csv` (correcciones, notas, campos DMR/Echolink, datos de propagación, etc.) está cubierta por la licencia del repositorio — ver [`LICENSE`](../LICENSE) en la raíz (CC BY-NC-SA 4.0: uso libre con atribución, sin fines comerciales sin permiso previo).
@@ -141,7 +145,7 @@ El país es el nivel superior de la app: el visitante ve uno a la vez (o «Todos
 2. **Estaciones** — filas en `curated_stations.csv` con ese `country`. Donde el indicativo no sea único (ATC, canales), distinguir la `signal` (p. ej. con el código OACI).
 3. **Regenerar y validar** — `python scripts/ci/validate-csv.py` y `python scripts/csv-to-datajs.py`; revisar mapa, lista y estadísticas con el selector.
 4. **Opcional** — fuentes del bot en `.github/sync-sources.csv` (columna `country`), y búsqueda por localidad: agregar lugares a `comunas.js` con `country` (sin él se consideran de Chile).
-5. **Textos** — nombrar el país nuevo en títulos, descripciones, Open Graph/JSON-LD, `manifest.json` y la ayuda (`help.js`), que hoy dicen «Chile y Argentina».
+5. **Textos** — nombrar el país nuevo en títulos, descripciones, Open Graph/JSON-LD, `manifest.json` y la ayuda (`help.js`), que hoy dicen «Chile, Argentina y Perú».
 
 ---
 

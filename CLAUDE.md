@@ -1,6 +1,6 @@
 # Radiomap
 
-Static site for Chile and Argentina ham repeaters (map + list). **No bundler**; Leaflet + vanilla JS; data ships as [`data/data.js`](data/data.js).
+Static site for Chile, Argentina and Peru ham repeaters (map + list). **No bundler**; Leaflet + vanilla JS; data ships as [`data/data.js`](data/data.js).
 
 Scopes: `scripts/*.js`, `data/*`, `css/theme.css`, `*.html`, `.github/workflows/*.yml`
 
