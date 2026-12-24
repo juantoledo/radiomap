@@ -213,6 +213,24 @@
 
   // ── Interfaz ───────────────────────────────────────────────────────────────
 
+  /** Bandera (images/flags/{código}.svg) o, para «todos», un globo. Los emoji de bandera no se ven en Windows. */
+  function flagElement(code) {
+    if (code === ALL) {
+      var globe = document.createElement('span');
+      globe.className = 'material-symbols-outlined country-flag country-flag--all';
+      globe.setAttribute('aria-hidden', 'true');
+      return globe;
+    }
+    var img = document.createElement('img');
+    img.className = 'country-flag';
+    img.alt = '';
+    img.width = 21;
+    img.height = 14;
+    img.onerror = function () { img.remove(); };
+    img.src = 'images/flags/' + code.toLowerCase() + '.svg';
+    return img;
+  }
+
   function buildSwitch() {
     var host = document.querySelector('.header-map-tools');
     if (!host || !isMultiCountry() || document.getElementById('country-select')) return;
@@ -227,9 +245,9 @@
       el.textContent = value;
       wrap.appendChild(el);
     }
+    wrap.appendChild(flagElement(current));
     part('country-switch__name', current === ALL ? 'Todos' : countryName(current));
-    if (current === ALL) part('material-symbols-outlined country-switch__code', 'public');
-    else part('country-switch__code', current);
+    if (current !== ALL) part('country-switch__code', current);
     part('material-symbols-outlined country-switch__arrow', 'expand_more');
 
     var select = document.createElement('select');
@@ -237,7 +255,12 @@
     select.setAttribute('aria-label', 'País');
     availableCountries().map(function (c) { return [c, countryName(c)]; })
       .concat([[ALL, 'Todos los países']])
-      .forEach(function (o) { select.add(new Option(o[1], o[0], false, o[0] === current)); });
+      .forEach(function (o) {
+        var option = new Option(o[1], o[0], false, o[0] === current);
+        // La bandera sólo se dibuja donde el <select> admite estilos (base-select, ver theme.css).
+        if (root.CSS && CSS.supports && CSS.supports('appearance', 'base-select')) option.prepend(flagElement(o[0]));
+        select.add(option);
+      });
     select.addEventListener('change', function () { setActiveCountry(select.value); });
     wrap.appendChild(select);
 

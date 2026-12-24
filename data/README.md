@@ -137,6 +137,7 @@ El país es el nivel superior de la app: el visitante ve uno a la vez (o «Todos
    - `timeZone` (IANA; si hay varias, la de la capital): hora local en Onda corta.
    - `view` (encuadre inicial del mapa) y `bounds` (límites de validación y del planificador de ruta), ambos `[[sur, oeste], [norte, este]]`.
    - `regions`: `{ name, color }` en el orden en que deben listarse. Incluir `NACIONAL` si habrá redes nacionales.
+   - Bandera del selector: `images/flags/{código en minúsculas}.svg`, proporción 3:2 (los emoji de bandera no se ven en Windows).
 2. **Estaciones** — filas en `curated_stations.csv` con ese `country`. Donde el indicativo no sea único (ATC, canales), distinguir la `signal` (p. ej. con el código OACI).
 3. **Regenerar y validar** — `python scripts/ci/validate-csv.py` y `python scripts/csv-to-datajs.py`; revisar mapa, lista y estadísticas con el selector.
 4. **Opcional** — fuentes del bot en `.github/sync-sources.csv` (columna `country`), y búsqueda por localidad: agregar lugares a `comunas.js` con `country` (sin él se consideran de Chile).

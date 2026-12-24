@@ -10,7 +10,8 @@ var path = require('path');
 var assert = require('assert');
 
 var FILE = path.join(__dirname, '..', 'countries.js');
-var CL = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'countries.json'), 'utf8')).CL;
+var REGISTRY = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'countries.json'), 'utf8'));
+var CL = REGISTRY.CL;
 var AR = {
   name: 'Argentina', regionLabel: 'Provincia', regionLabelPlural: 'provincias', regionAllLabel: 'Todas las provincias',
   localityLabel: 'Localidad', timeZone: 'America/Argentina/Buenos_Aires',
@@ -126,6 +127,12 @@ check('?country= acompaña a otros parámetros, nunca solo', function () {
   p.delete('signal');
   c.syncCountryParam(p);
   assert.strictEqual(p.toString(), '');
+});
+check('cada país registrado tiene su bandera', function () {
+  Object.keys(REGISTRY).forEach(function (code) {
+    var file = path.join(__dirname, '..', '..', 'images', 'flags', code.toLowerCase() + '.svg');
+    assert.ok(fs.existsSync(file), 'falta images/flags/' + code.toLowerCase() + '.svg');
+  });
 });
 
 if (failures) { console.log(failures + ' fallo(s)'); process.exit(1); }
