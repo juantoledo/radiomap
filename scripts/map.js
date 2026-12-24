@@ -243,10 +243,11 @@
     });
   }
 
+  /** Círculo del radio de búsqueda: solo con «Cerca de mí». Con una estación elegida se confundía con su cobertura (el filtro por distancia sigue activo). */
   function syncNearRadiusFilterOverlay() {
     nearRadiusFilterLayer.clearLayers();
     var anchor = typeof getDistanceFilterAnchor === 'function' ? getDistanceFilterAnchor() : null;
-    if (!anchor || typeof anchor.lat !== 'number' || typeof anchor.lon !== 'number' || isNaN(anchor.lat) || isNaN(anchor.lon)) return;
+    if (!anchor || anchor.kind !== 'gps' || typeof anchor.lat !== 'number' || typeof anchor.lon !== 'number' || isNaN(anchor.lat) || isNaN(anchor.lon)) return;
     var km = typeof getNearMeRadiusKm === 'function' ? getNearMeRadiusKm() : 100;
     if (!(km > 0)) return;
     var light = typeof getTheme === 'function' && getTheme() === 'light';
