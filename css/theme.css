@@ -76,7 +76,7 @@
   /* RX / TX / tono y kHz de onda corta. Goldman no tiene cifras tabulares. */
   --font-freq: 'Goldman', var(--font-mono);
   --rf-value: var(--accent);
-  --rf-tile-value: clamp(1.125rem, 6.9cqi, 2.125rem);
+  --rf-tile-value: clamp(0.875rem, 5.8cqi, 2.125rem);
   --rf-tile-value-single: clamp(1.75rem, 10.5cqi, 2.75rem);
   /* Typography scale — rem for WCAG scalability; min 12px for small text */
   --fs-xxs: 0.75rem;   /* 12px — minimum for badges/labels */
