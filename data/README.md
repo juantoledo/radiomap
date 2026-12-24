@@ -9,7 +9,8 @@ Archivos de datos para el mapa y la lista de repetidoras.
 | Archivo | Descripción |
 |---------|-------------|
 | `curated_stations.csv` | Fuente de verdad. Listado de repetidoras curado. |
-| `data.js` | Generado desde el CSV. Contiene `NODES`, `VERSION` y `REGION_COLORS`. |
+| `countries.json` | Registro de países: regiones con color y orden, etiquetas, límites, zona horaria. Ver [«Países»](#países). |
+| `data.js` | Generado desde ambos. Contiene `NODES`, `VERSION` y `COUNTRIES`. |
 
 ---
 
@@ -17,7 +18,7 @@ Archivos de datos para el mapa y la lista de repetidoras.
 
 Los datos parten de **registros públicos de regulación** del espectro en Chile y pueden curarse en `curated_stations.csv` para corregir errores (coordenadas, frecuencias, nombres, etc.).
 
-Adicionalmente, el workflow [`sync-node-sources.yml`](../.github/workflows/sync-node-sources.yml) corre a diario (y manualmente vía `workflow_dispatch`): por cada `name,url` listado en [`.github/sync-sources.csv`](../.github/sync-sources.csv) (ej. Red Chile, RCDR), renderiza esa URL, usa Claude ([`anthropics/claude-code-action`](https://github.com/anthropics/claude-code-action), prompt en [`.github/prompts/sync-node-sources.md`](../.github/prompts/sync-node-sources.md)) para proponer altas/cambios en las filas de esa red (matching por `nombre`/`conference`), valida la estructura con `scripts/ci/validate-csv.py`, y abre un único **pull request** combinado (nunca hace push directo a `main`). Todo cambio propuesto por el bot requiere revisión humana antes de mergear. **Para agregar una fuente nueva, basta con agregar una fila a `.github/sync-sources.csv`.** Requiere el secret `ANTHROPIC_API_KEY`; el paso pasa `github_token` explícitamente para que `claude-code-action` use el token del propio workflow en vez de requerir la Claude Code GitHub App instalada en el repo.
+Adicionalmente, el workflow [`sync-node-sources.yml`](../.github/workflows/sync-node-sources.yml) corre a diario (y manualmente vía `workflow_dispatch`): por cada `name,url,country` listado en [`.github/sync-sources.csv`](../.github/sync-sources.csv) (ej. Red Chile, RCDR), renderiza esa URL, usa Claude ([`anthropics/claude-code-action`](https://github.com/anthropics/claude-code-action), prompt en [`.github/prompts/sync-node-sources.md`](../.github/prompts/sync-node-sources.md)) para proponer altas/cambios en las filas de esa red (matching por `nombre`/`conference`), valida la estructura con `scripts/ci/validate-csv.py`, y abre un único **pull request** combinado (nunca hace push directo a `main`). Todo cambio propuesto por el bot requiere revisión humana antes de mergear. **Para agregar una fuente nueva, basta con agregar una fila a `.github/sync-sources.csv`.** Requiere el secret `ANTHROPIC_API_KEY`; el paso pasa `github_token` explícitamente para que `claude-code-action` use el token del propio workflow en vez de requerir la Claude Code GitHub App instalada en el repo.
 
 ### Licencia de los datos
 
@@ -67,7 +68,8 @@ Los `README.md` dentro de cada carpeta de señal documentan corridas concretas (
 | `banda` | Banda de servicio (ej. `VHF/FM`, `UHF/FM`). |
 | `rx`, `tx` | Frecuencias de recepción y transmisión (MHz). |
 | `tono` | Tono subaudible / DCS si aplica. |
-| `region` | Región (texto alineado a la división administrativa chilena). Usar `GLOBAL` para estaciones/redes no atadas a una región específica, sea de alcance nacional (redes HF nacionales, estaciones móviles) o internacional (frecuencias de encuentro con otros países); distinto de `ATC — NACIONAL (Chile)`, reservado para frecuencias aeronáuticas ATC de alcance nacional. |
+| `country` | País: código ISO 3166-1 alfa-2 en mayúsculas (`CL`), registrado en `countries.json`. Vacío **sólo** con `region` = `GLOBAL`. |
+| `region` | Región, exactamente como figura para ese país en `countries.json`. `NACIONAL` = redes de alcance nacional y estaciones móviles (con país). `GLOBAL` = canales internacionales (CB, FRS, PMR446, frecuencias de encuentro), sin país y visibles en todos; distintos de `ATC — NACIONAL (Chile)`, reservado para frecuencias aeronáuticas ATC de alcance nacional. |
 | `otorga`, `vence` | Fechas de otorgamiento y vencimiento de la autorización. |
 | `isEcholink` | `1`, `true` o `yes` = nodo Echolink; vacío u otro = no. |
 | `conference` | Nombre de la **conferencia o red** (Echolink, DMR u otro): ej. `Red Chile`, `RCDR`, `SUR`, `Zona DMR CL`. Vacío si no aplica. |
@@ -116,6 +118,26 @@ Columna opcional. Si está vacía, la interfaz no muestra enlace junto a la señ
 
 ---
 
+## Países
+
+El país es el nivel superior de la app: el visitante ve uno a la vez (o «Todos los países»), más los canales `GLOBAL`. El selector aparece solo cuando hay estaciones de más de un país.
+
+`scripts/ci/validate-csv.py` (corre en el deploy y en el bot) exige: país registrado, región propia de ese país, coordenadas dentro de `bounds` y que una misma `signal` no se repita entre países (es la clave de `?signal=`, de las carpetas de propagación y de la API).
+
+### Agregar un país
+
+1. **Registro** — entrada nueva en `countries.json`, con la misma forma que `CL`:
+   - `name`; `regionLabel`, `regionLabelPlural`, `regionAllLabel` («Provincia», «provincias», «Todas las provincias»); `localityLabel` («Localidad»).
+   - `timeZone` (IANA; si hay varias, la de la capital): hora local en Onda corta.
+   - `view` (encuadre inicial del mapa) y `bounds` (límites de validación y del planificador de ruta), ambos `[[sur, oeste], [norte, este]]`.
+   - `regions`: `{ name, color }` en el orden en que deben listarse. Incluir `NACIONAL` si habrá redes nacionales.
+2. **Estaciones** — filas en `curated_stations.csv` con ese `country`. Donde el indicativo no sea único (ATC, canales), distinguir la `signal` (p. ej. con el código OACI).
+3. **Regenerar y validar** — `python scripts/ci/validate-csv.py` y `python scripts/csv-to-datajs.py`; revisar mapa, lista y estadísticas con el selector.
+4. **Opcional** — fuentes del bot en `.github/sync-sources.csv` (columna `country`), y búsqueda por localidad: agregar lugares a `comunas.js` con `country` (sin él se consideran de Chile).
+5. **Textos** — con el segundo país, títulos, descripciones, Open Graph/JSON-LD, `manifest.json` y la ayuda (`help.js`) dejan de decir solo «Chile».
+
+---
+
 ## Referencia rápida de columnas (una línea)
 
-`signal`, `nombre`, `comuna`, `ubicacion`, `lat`, `lon`, `potencia`, `ganancia`, `banda`, `rx`, `tx`, `tono`, `region`, `otorga`, `vence`, `isEcholink`, `conference`, `isDMR`, `serviceType`, `color`, `slot`, `tg`, `website`, `notes`.
+`signal`, `nombre`, `comuna`, `ubicacion`, `lat`, `lon`, `potencia`, `ganancia`, `banda`, `rx`, `tx`, `tono`, `country`, `region`, `otorga`, `vence`, `isEcholink`, `conference`, `isDMR`, `serviceType`, `color`, `slot`, `tg`, `website`, `notes`.

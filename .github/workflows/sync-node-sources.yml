@@ -43,8 +43,9 @@ jobs:
           set +e
           mkdir -p /tmp/sources
           : > /tmp/sources-manifest.txt
-          tail -n +2 .github/sync-sources.csv | while IFS=',' read -r name url; do
+          tail -n +2 .github/sync-sources.csv | while IFS=',' read -r name url country; do
             [ -z "$name" ] && continue
+            country=$(echo "$country" | tr -d '[:space:]')
             slug=$(echo "$name" | tr '[:upper:]' '[:lower:]' | tr -s ' /' '-')
             out="/tmp/sources/${slug}.txt"
             echo "Fetching '$name' <- $url"
@@ -52,7 +53,7 @@ jobs:
             if [ $? -ne 0 ]; then
               echo "::warning::Failed to render source '$name' ($url) — continuing with remaining sources"
             fi
-            echo "${name}|${url}|${out}" >> /tmp/sources-manifest.txt
+            echo "${name}|${url}|${out}|${country}" >> /tmp/sources-manifest.txt
           done
           echo "--- manifest ---"
           cat /tmp/sources-manifest.txt
@@ -127,7 +128,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sources_list=$(cut -d'|' -f1 /tmp/sources-manifest.txt | sed 's/^/- /')
-          body=$(printf 'Automated: proposed `data/curated_stations.csv` updates checked against configured sources (`.github/sync-sources.csv`):\n\n%s\n\n**Bot-generated — review before merging** (verify coordinates, frequencies, and region strings against each source).' "$sources_list")
+          body=$(printf 'Automated: proposed `data/curated_stations.csv` updates checked against configured sources (`.github/sync-sources.csv`):\n\n%s\n\n**Bot-generated — review before merging** (verify coordinates, frequencies, country, and region strings against each source).' "$sources_list")
           if gh pr view bot/node-sources-sync --json state -q .state 2>/dev/null | grep -q OPEN; then
             echo "PR already open, branch push above updated it."
           else

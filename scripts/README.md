@@ -32,10 +32,10 @@ python scripts/csv-to-datajs.py
 ```
 
 **Qué hace:**
-- Lee `data/curated_stations.csv`
-- Genera `data/data.js` con NODES, VERSION y REGION_COLORS
+- Lee `data/curated_stations.csv` y el registro de países `data/countries.json`
+- Genera `data/data.js` con NODES, VERSION y COUNTRIES
 - Añade flags y archivos inline de **propagación** por estación cuando existen en `data/propagation/`
-- Preserva VERSION y REGION_COLORS del `data/data.js` existente
+- Preserva VERSION del `data/data.js` existente
 
 **Propagación:** motor [Signal-Server](https://github.com/juantoledo/Signal-Server), elevación SRTM (cita en [`propagacion.html`](../propagacion.html)); feature experimental — ver [`data/propagation/README.md`](../data/propagation/README.md) y [`data/README.md`](../data/README.md#mapas-de-propagación-datapropagation).
 
