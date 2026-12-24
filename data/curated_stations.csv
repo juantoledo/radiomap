@@ -206,6 +206,15 @@ CE4TAG-L,Red Echolink Chile - San Francisco de Mostazal,San Francisco de Mostaza
 CE3EDQ-L,Red Echolink Chile - Santiago,Santiago,,-33.45,-70.6666667,,,VHF/FM,147.740,147.740,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Echolink Chile,,,,,,https://echolinkchile.org/,,rm vhf simplex
 CE6RLA-L,Red Echolink Chile - Temuco,Temuco,,-38.75,-72.6666667,,,VHF/FM,147.560,147.560,203.5,REGIÓN DE LA ARAUCANÍA,,,1,Red Echolink Chile,,,,,,https://echolinkchile.org/,,sur vhf simplex
 CE6EEX-L,Red Echolink Chile - Temuco,Temuco,,-38.75,-72.6666667,,,VHF/FM,146.550,146.550,,REGIÓN DE LA ARAUCANÍA,,,1,Red Echolink Chile,,,,,,https://echolinkchile.org/,En mantenimiento,sur vhf simplex
+CA3MJJ,Red Echolink Zello - Conchalí,Conchalí,,-33.4166667,-71.2083333,,,VHF/FM,146.440,146.440,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Echolink Zello,,,,,,https://www.redecholinkzello.cl/,,rm vhf simplex
+CE3TZW,Red Echolink Zello - Independencia,Independencia,,-33.45,-71.2166667,,,VHF/FM,147.320,147.320,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Echolink Zello,,,,,,https://www.redecholinkzello.cl/,,rm vhf simplex
+CE3ESO,Red Echolink Zello - Puente Alto,Puente Alto,,-33.6166667,-70.6166667,,,VHF/FM,146.245,146.245,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Echolink Zello,,,,,,https://www.redecholinkzello.cl/,,rm vhf simplex
+CA3NEB,Red Echolink Zello - Las Condes,Las Condes,,-33.3916667,-70.5583333,,,UHF/FM,432.500,432.500,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Echolink Zello,,,,,,https://www.redecholinkzello.cl/,,rm uhf simplex
+CD3CIN,Red Echolink Zello - Ñuñoa,Ñuñoa,,-33.4569,-70.5975,,,VHF/FM,146.740,146.740,,REGIÓN METROPOLITANA DE SANTIAGO,,,1,Red Echolink Zello,,,,,,https://www.redecholinkzello.cl/,,rm vhf simplex
+CD4PQW,Red Echolink Zello - Rancagua,Rancagua,,-34.1708333,-70.7375,,,VHF/FM,145.530,145.530,,REGIÓN DEL LIBERTADOR GENERAL BERNARDO O'HIGGINS,,,1,Red Echolink Zello,,,,,,https://www.redecholinkzello.cl/,,centro vhf simplex
+CE4NBE,Red Echolink Zello - Curicó,Curicó,,-35.1977777,-71.0308333,,,VHF/FM,146.500,146.500,,REGIÓN DEL MAULE,,,1,Red Echolink Zello,,,,,,https://www.redecholinkzello.cl/,,centro vhf simplex
+CE4NBE-Z,Red Echolink Zello - Curicó UHF,Curicó,,-35.1977777,-71.0308333,,,UHF/FM,432.500,432.500,77.0,REGIÓN DEL MAULE,,,1,Red Echolink Zello,,,,,,https://www.redecholinkzello.cl/,,centro uhf simplex
+XQ4ER,Red Echolink Zello - Talca,Talca,,-35.4433333,-71.6780555,,,UHF/FM,432.700,432.700,88.5,REGIÓN DEL MAULE,,,1,Red Echolink Zello,,,,,,https://www.redecholinkzello.cl/,,centro uhf simplex
 CA6ELP-L,RCDR - Valdivia,Valdivia,,-39.8,-73.2333333,,,VHF/FM,145.430,145.430,,REGIÓN DE LOS RÍOS,,,1,RCDR,,,,,,https://www.rcdr.cl/,,los-rios vhf simplex
 CA4JPX-L,RCDR - Nueva Imperial,Nueva Imperial,,-38.7333333,-72.95,,,VHF/FM,145.430,145.430,,REGIÓN DE LA ARAUCANÍA,,,1,RCDR,,,,,,https://www.rcdr.cl/,,sur vhf simplex
 CA2VCR-L,RCDR - La Serena,La Serena,,-29.9,-71.25,,,VHF/FM,145.430,145.430,,REGIÓN DE COQUIMBO,,,1,RCDR,,,,,,https://www.rcdr.cl/,,norte-chico vhf simplex
