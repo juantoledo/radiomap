@@ -78,7 +78,7 @@
 <!-- STATS CONTENT -->
 <main class="stats-page" aria-label="Estadísticas de estaciones de radio">
 
-  <!-- KPI row (dataset completo) -->
+  <!-- KPI row (país activo, sin filtro de categoría) -->
   <div class="stats-overview">
     <div class="stats-kpi" style="--kpi-c:var(--text-bright)">
       <div class="stats-kpi__value" id="stats-total">—</div>
@@ -140,7 +140,7 @@
 
   <!-- Por región -->
   <section class="stats-section" id="stats-region-section">
-    <h2 class="stats-section__title">Por región</h2>
+    <h2 class="stats-section__title" id="stats-region-title">Por región</h2>
     <div id="stats-region-chart"></div>
   </section>
 
@@ -218,6 +218,7 @@
 </div><!-- #app -->
 
 <script defer src="data/data.js?v=__VERSION__"></script>
+<script defer src="scripts/countries.js?v=__VERSION__"></script>
 <script defer src="scripts/my-stations.js?v=__VERSION__"></script>
 <script defer src="scripts/help.js?v=__VERSION__"></script>
 <script defer src="scripts/analytics.js?v=__VERSION__"></script>

@@ -22,13 +22,13 @@ CURATED_PATH = Path(__file__).resolve().parent.parent / "data" / "curated_statio
 
 CURATED_HEADER = [
     "signal", "nombre", "comuna", "ubicacion", "lat", "lon", "potencia", "ganancia",
-    "banda", "rx", "tx", "tono", "region", "otorga", "vence", "isEcholink",
+    "banda", "rx", "tx", "tono", "country", "region", "otorga", "vence", "isEcholink",
     "conference", "isDMR", "serviceType", "color", "slot", "tg", "website",
     "notes", "labels",
 ]
 
 # REG (fuente SUBTEL) -> region (curated_stations.csv), mismos 16 nombres que
-# scripts/csv-to-datajs.py DEFAULT_REGION_COLORS.
+# las regiones de CL en data/countries.json.
 REGION_MAP = {
     "DE ARICA Y PARINACOTA": "REGIÓN DE ARICA Y PARINACOTA",
     "DE TARAPACÁ": "REGIÓN DE TARAPACÁ",
@@ -129,6 +129,7 @@ def convert_row(row: list[str]) -> dict:
         "rx": "",
         "tx": tx,
         "tono": "",
+        "country": "CL",
         "region": region,
         "otorga": "",
         "vence": "",

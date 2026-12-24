@@ -1,54 +1,20 @@
 #!/usr/bin/env python3
 """
-Convierte data/curated_stations.csv a data/data.js (NODES, VERSION, REGION_COLORS).
+Convierte data/curated_stations.csv a data/data.js (NODES, VERSION, COUNTRIES).
 Se ejecuta en CI antes del deploy para generar data.js desde el CSV fuente.
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import re
 from pathlib import Path
 
 CSV_PATH = Path(__file__).resolve().parent.parent / "data" / "curated_stations.csv"
+COUNTRIES_PATH = Path(__file__).resolve().parent.parent / "data" / "countries.json"
 OUT_PATH = Path(__file__).resolve().parent.parent / "data" / "data.js"
 PROPAGATION_ROOT = Path(__file__).resolve().parent.parent / "data" / "propagation"
-
-# Orden norte → sur (misma lógica que sortRegionKeysChile en location-filter.js)
-DEFAULT_REGION_COLORS = {
-    "REGIÓN DE ARICA Y PARINACOTA": "#e53935",
-    "REGIÓN DE TARAPACÁ": "#e91e8c",
-    "REGIÓN DE ANTOFAGASTA": "#ff6b35",
-    "REGIÓN DE ATACAMA": "#f7931e",
-    "REGIÓN DE COQUIMBO": "#ffcd05",
-    "REGIÓN DE VALPARAÍSO": "#00bcd4",
-    "REGIÓN METROPOLITANA DE SANTIAGO": "#5e35b1",
-    "REGIÓN DEL LIBERTADOR GENERAL BERNARDO O'HIGGINS": "#43a047",
-    "REGIÓN DEL MAULE": "#1e88e5",
-    "REGIÓN DE NUBLE": "#9b59b6",
-    "REGIÓN DEL BIOBÍO": "#00897b",
-    "REGIÓN DE LA ARAUCANÍA": "#8dc63f",
-    "REGIÓN DE LOS RÍOS": "#00d4ff",
-    "REGIÓN DE LOS LAGOS": "#29abe2",
-    "REGIÓN DE AYSÉN DEL GENERAL CARLOS IBÁÑEZ DEL CAMPO": "#00838f",
-    "REGIÓN DE MAGALLANES Y DE LA ANTÁRTICA CHILENA": "#1565c0",
-    "GLOBAL": "#795548",
-    "ATC — NACIONAL (Chile)": "#546e7a",
-}
-
-# Mismo orden que CHILE_REGIONS_ADMIN_ORDER en scripts/location-filter.js
-CHILE_REGION_ORDER = list(DEFAULT_REGION_COLORS.keys())
-
-
-def ordered_region_colors(region_colors: dict) -> dict:
-    """Orden administrativo norte → sur; regiones desconocidas al final por nombre."""
-    rank = {k: i for i, k in enumerate(CHILE_REGION_ORDER)}
-    keys = sorted(
-        region_colors.keys(),
-        key=lambda k: (rank.get(k, 10000), k),
-    )
-    return {k: region_colors[k] for k in keys}
-
 
 NUMERIC_KEYS = ("lat", "lon")
 
@@ -115,6 +81,8 @@ def parse_row(row: dict) -> dict:
                 node[k] = None
         elif k in ("isEcholink", "isDMR"):
             node[k] = v.lower() in ("1", "true", "yes")
+        elif k == "country":
+            node[k] = v.upper()
         elif k == "serviceType":
             st = v.lower() if v else ""
             node[k] = st if st in SERVICE_TYPE_ALLOWED else ""
@@ -179,40 +147,26 @@ def propagation_signals_with_overlay() -> set[str]:
     return out
 
 
-def read_version_and_colors() -> tuple[str, dict]:
-    """Lee VERSION y REGION_COLORS de data.js existente."""
-    version = "1.0.0"
-    region_colors = DEFAULT_REGION_COLORS.copy()
-    for path in (OUT_PATH,):
-        if path.exists():
-            txt = path.read_text(encoding="utf-8")
-            vm = re.search(r"const VERSION = '([^']+)'", txt)
-            if vm:
-                version = vm.group(1)
-            rc = re.search(r"const REGION_COLORS = (\{[^;]+\});", txt, re.DOTALL)
-            if rc:
-                try:
-                    region_colors = json.loads(rc.group(1))
-                    region_colors.pop("", None)
-                    # Merge any missing regions from default (e.g. new regions from CSV)
-                    for k, v in DEFAULT_REGION_COLORS.items():
-                        if k not in region_colors:
-                            region_colors[k] = v
-                    # Remove keys no longer in default (e.g. band names wrongly added as regions)
-                    region_colors = {k: v for k, v in region_colors.items() if k in DEFAULT_REGION_COLORS}
-                except json.JSONDecodeError:
-                    pass
-            break
-    return version, region_colors
+def read_version(path: Path) -> str:
+    """VERSION del data.js existente (la incrementa CI, no este script)."""
+    if path.exists():
+        m = re.search(r"const VERSION = '([^']+)'", path.read_text(encoding="utf-8"))
+        if m:
+            return m.group(1)
+    return "1.0.0"
 
 
-def main():
-    if not CSV_PATH.exists():
-        raise SystemExit(f"CSV no encontrado: {CSV_PATH}")
+def load_countries(path: Path) -> dict:
+    """Registro de países (nombre, regiones con color, límites, zona horaria…); ver data/README.md."""
+    return json.loads(path.read_text(encoding="utf-8"))
 
-    with open(CSV_PATH, encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        nodes = [parse_row(row) for row in reader]
+
+def main(csv_path: Path = CSV_PATH, countries_path: Path = COUNTRIES_PATH, out_path: Path = OUT_PATH) -> None:
+    if not csv_path.exists():
+        raise SystemExit(f"CSV no encontrado: {csv_path}")
+
+    with open(csv_path, encoding="utf-8", newline="") as f:
+        nodes = [parse_row(row) for row in csv.DictReader(f)]
 
     prop_signals = propagation_signals_with_overlay()
     for node in nodes:
@@ -227,29 +181,30 @@ def main():
             if dcf_path.is_file():
                 node["propagationDcf"] = dcf_path.read_text(encoding="utf-8")
 
-    version, region_colors = read_version_and_colors()
-    region_colors.pop("", None)
-    region_colors = ordered_region_colors(region_colors)
-
-    out = f"""// Repetidoras Chile — datos centralizados (generado desde curated_stations.csv)
-const VERSION = '{version}';
+    out = f"""// Radiomap — datos centralizados (generado desde curated_stations.csv y countries.json)
+const VERSION = '{read_version(out_path)}';
 
 const NODES = {json.dumps(nodes, ensure_ascii=False)};
 
-const REGION_COLORS = {json.dumps(region_colors, ensure_ascii=False)};
+const COUNTRIES = {json.dumps(load_countries(countries_path), ensure_ascii=False)};
 """
 
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(out, encoding="utf-8")
-    print(f"Generado {OUT_PATH} ({len(nodes)} nodos)")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(out, encoding="utf-8")
+    print(f"Generado {out_path} ({len(nodes)} nodos)")
 
 
 if __name__ == "__main__":
-    import sys
-
-    if len(sys.argv) > 1 and sys.argv[1] == "--normalize-csv-freqs":
+    parser = argparse.ArgumentParser(description="Genera data/data.js desde el CSV curado.")
+    parser.add_argument("--normalize-csv-freqs", action="store_true", help="reescribe rx/tx del CSV con 3 decimales")
+    parser.add_argument("--normalize-signal-slashes", action="store_true", help="reescribe signal del CSV sin «/»")
+    parser.add_argument("--csv", type=Path, default=CSV_PATH)
+    parser.add_argument("--countries", type=Path, default=COUNTRIES_PATH)
+    parser.add_argument("--out", type=Path, default=OUT_PATH)
+    args = parser.parse_args()
+    if args.normalize_csv_freqs:
         rewrite_csv_rx_tx_normalized()
-    elif len(sys.argv) > 1 and sys.argv[1] == "--normalize-signal-slashes":
+    elif args.normalize_signal_slashes:
         rewrite_csv_signal_slashes()
     else:
-        main()
+        main(args.csv, args.countries, args.out)

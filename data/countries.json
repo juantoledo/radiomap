@@ -1,0 +1,32 @@
+{
+  "CL": {
+    "name": "Chile",
+    "regionLabel": "Región",
+    "regionLabelPlural": "regiones",
+    "regionAllLabel": "Todas las regiones",
+    "localityLabel": "Comuna",
+    "timeZone": "America/Santiago",
+    "view": [[-55, -76], [-17, -66]],
+    "bounds": [[-56, -110], [-17, -65.5]],
+    "regions": [
+      { "name": "NACIONAL", "color": "#8d6e63" },
+      { "name": "REGIÓN DE ARICA Y PARINACOTA", "color": "#e53935" },
+      { "name": "REGIÓN DE TARAPACÁ", "color": "#e91e8c" },
+      { "name": "REGIÓN DE ANTOFAGASTA", "color": "#ff6b35" },
+      { "name": "REGIÓN DE ATACAMA", "color": "#f7931e" },
+      { "name": "REGIÓN DE COQUIMBO", "color": "#ffcd05" },
+      { "name": "REGIÓN DE VALPARAÍSO", "color": "#00bcd4" },
+      { "name": "REGIÓN METROPOLITANA DE SANTIAGO", "color": "#5e35b1" },
+      { "name": "REGIÓN DEL LIBERTADOR GENERAL BERNARDO O'HIGGINS", "color": "#43a047" },
+      { "name": "REGIÓN DEL MAULE", "color": "#1e88e5" },
+      { "name": "REGIÓN DE NUBLE", "color": "#9b59b6" },
+      { "name": "REGIÓN DEL BIOBÍO", "color": "#00897b" },
+      { "name": "REGIÓN DE LA ARAUCANÍA", "color": "#8dc63f" },
+      { "name": "REGIÓN DE LOS RÍOS", "color": "#00d4ff" },
+      { "name": "REGIÓN DE LOS LAGOS", "color": "#29abe2" },
+      { "name": "REGIÓN DE AYSÉN DEL GENERAL CARLOS IBÁÑEZ DEL CAMPO", "color": "#00838f" },
+      { "name": "REGIÓN DE MAGALLANES Y DE LA ANTÁRTICA CHILENA", "color": "#1565c0" },
+      { "name": "ATC — NACIONAL (Chile)", "color": "#546e7a" }
+    ]
+  }
+}

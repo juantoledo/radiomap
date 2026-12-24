@@ -96,6 +96,12 @@ class Stations(unittest.TestCase):
         self.assertEqual(m.category_of(node(serviceType="atc")), "atc")
         self.assertEqual(m.category_of(node(serviceType="broadcast")), "broadcast")
         self.assertEqual(m.category_of(node()), "amateur")
+        self.assertEqual(m.category_of(node(country="CL", region="NACIONAL")), "global")
+
+    def test_country_published(self):
+        p = m.index_nodes([node(rx="145.000", country="CL"), node(signal="CB", rx="145.000", country="")])[145000]
+        self.assertEqual(p[0]["country"], "CL")
+        self.assertNotIn("country", p[1])
 
     def test_bad_frequency_aborts_build(self):
         with self.assertRaises(SystemExit):

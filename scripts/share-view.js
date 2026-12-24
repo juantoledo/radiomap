@@ -1,7 +1,7 @@
 /**
  * Build / open shareable URLs: filters, near-me, map position & mode, list vs map page.
  * List view: friendly text + link. Map view: same + optional live map PNG (Web Share Level 2).
- * Requires: location-filter.js, data/data.js (NODES) for buildMapViewURLForStation
+ * Requires: countries.js, location-filter.js, data/data.js (NODES) for buildMapViewURLForStation
  */
 (function () {
   /**
@@ -22,6 +22,7 @@
   /** Filters + near (no map position) — shared by buildShareViewURL and buildMapViewURLForStation */
   function buildShareQueryParams() {
     var p = new URLSearchParams();
+    p.set('country', radiomapCountry.getActiveCountry());
 
     var search = document.getElementById('search');
     if (search && search.value.trim()) p.set('search', search.value.trim());
@@ -67,6 +68,7 @@
       var r = NODES.find(function (n) {
         return n.signal === signal;
       });
+      if (r && r.country && !radiomapCountry.isAllCountries()) p.set('country', r.country);
       if (r && r.lat != null && r.lon != null && typeof r.lat === 'number' && typeof r.lon === 'number') {
         p.set('mlat', r.lat.toFixed(5));
         p.set('mlon', r.lon.toFixed(5));
@@ -139,10 +141,11 @@
   }
 
   function sharePayloadForPage(url, isMapPage) {
+    var country = radiomapCountry.activeCountryName();
     if (isMapPage) {
       return {
         title: 'Radiomap',
-        text: '¡Hola! Te comparto esta vista del mapa de estaciones de radio en Chile: ' + url,
+        text: '¡Hola! Te comparto esta vista del mapa de estaciones de radio' + (country ? ' en ' + country : '') + ': ' + url,
       };
     }
     return {

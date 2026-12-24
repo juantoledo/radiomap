@@ -90,6 +90,9 @@
       state: state === 'on' ? 'on' : 'off'
     });
   };
+  window.radiomapGaCountrySelect = function (country) {
+    gaSend('radiomap_country_select', { country: country });
+  };
   window.radiomapGaGeolocationError = function (errorCode) {
     gaSend('radiomap_geolocation_error', {
       error_code: errorCode || 'unknown'

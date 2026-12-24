@@ -496,6 +496,53 @@ html[data-theme="light"] .header-view-switch__segment--stats.current {
   flex-shrink: 0;
 }
 
+/* Selector de país (countries.js): sólo existe con más de un país. Se ve el nombre (código en móvil)
+   y encima, transparente, el <select> nativo. */
+.country-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  padding: 0 6px 0 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text-bright);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.country-switch:hover { border-color: var(--accent); }
+.country-switch:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.country-switch__code { display: none; }
+.country-switch__arrow { font-size: 18px; color: var(--text-dim); }
+.country-switch select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px; /* iOS amplía la página al enfocar un control menor a 16px */
+}
+.country-switch option { background: var(--surface); color: var(--text); }
+
+/* Lista con todos los países: título de cada bloque de regiones */
+.country-zone-head {
+  margin: 28px 0 12px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-lg, 1.15rem);
+  font-weight: 600;
+  color: var(--text-bright);
+}
+.country-zone-head:first-child { margin-top: 0; }
+.country-zone-head__count { font-size: var(--fs-sm); font-weight: 400; color: var(--text-dim); }
+.filter-section[hidden], .ms-form-field[hidden] { display: none !important; }
+
 /* ── Map page: layout ────────────────────────────────────────────────────── */
 #app {
   display: flex;
@@ -3598,6 +3645,11 @@ html[data-theme="light"] .rpt-table tbody tr { border-bottom-color: rgba(0,0,0,0
     margin-left: 0;
     gap: 4px;
   }
+  .country-switch { min-height: 34px; padding: 0 2px 0 7px; gap: 0; font-size: var(--fs-xxs); }
+  .country-switch__name { display: none; }
+  .country-switch__code { display: inline; }
+  .country-switch__code.material-symbols-outlined { font-size: 17px; }
+  .country-switch__arrow { font-size: 15px; }
   .header.header--app-bar .header-actions .header-action-link__text {
     position: absolute;
     width: 1px;
@@ -4182,6 +4234,11 @@ html[data-theme="light"] .rpt-table tbody tr { border-bottom-color: rgba(0,0,0,0
     gap: 3px;
   }
   .header-signal { font-size: var(--fs-xxs); letter-spacing: 0.04em; gap: 5px; }
+  /* Selector de país dentro del menú ☰: fila completa, con el nombre */
+  .header-menu .country-switch { display: flex; min-height: 44px; padding: 0 10px 0 12px; font-size: var(--fs-sm); }
+  .header-menu .country-switch__name { display: inline; }
+  .header-menu .country-switch__code { display: none; }
+  .header-menu .country-switch__arrow { margin-left: auto; font-size: 18px; }
   .header-nav { gap: 3px; }
   .header-view-switch__segment {
     padding: 5px 8px;

@@ -1,6 +1,7 @@
 /**
  * Near-me + multiselect filters (checkbox lists in .filter-checkbox-list).
- * Requires global NODES (data/data.js) for getVisibleNodeIndices / getFilteredNodes.
+ * Requires global NODES (data/data.js) for getVisibleNodeIndices / getFilteredNodes, countries.js
+ * (radiomapCountry) and conference-colors.js.
  */
 const NEAR_ME_RADIUS_MIN_KM = 20;
 const NEAR_ME_RADIUS_MAX_KM = 100;
@@ -128,45 +129,44 @@ function formatNearMeFilterSuffix() {
 window.formatNearMeFilterSuffix = formatNearMeFilterSuffix;
 
 /**
- * Orden administrativo Chile (norte → sur, ley de regiones / división oficial).
- * Cualquier región en datos que no esté en la lista va al final, ordenada por locale es.
+ * Opciones de Región y Conferencia del país activo (mapa y lista). Con todos los países no hay lista
+ * única de regiones y la sección se oculta. Llamar antes de loadFilterState().
+ * @returns {{sortedNames: string[], colors: Object<string,string>}} color por conferencia
  */
-const CHILE_REGIONS_ADMIN_ORDER = [
-  'GLOBAL',
-  'REGIÓN DE ARICA Y PARINACOTA',
-  'REGIÓN DE TARAPACÁ',
-  'REGIÓN DE ANTOFAGASTA',
-  'REGIÓN DE ATACAMA',
-  'REGIÓN DE COQUIMBO',
-  'REGIÓN DE VALPARAÍSO',
-  'REGIÓN METROPOLITANA DE SANTIAGO',
-  "REGIÓN DEL LIBERTADOR GENERAL BERNARDO O'HIGGINS",
-  'REGIÓN DEL MAULE',
-  'REGIÓN DE NUBLE',
-  'REGIÓN DEL BIOBÍO',
-  'REGIÓN DE LA ARAUCANÍA',
-  'REGIÓN DE LOS RÍOS',
-  'REGIÓN DE LOS LAGOS',
-  'REGIÓN DE AYSÉN DEL GENERAL CARLOS IBÁÑEZ DEL CAMPO',
-  'REGIÓN DE MAGALLANES Y DE LA ANTÁRTICA CHILENA',
-  'ATC — NACIONAL (Chile)'
-];
+function populateScopedFilterOptions() {
+  function addOption(listEl, value, color) {
+    var label = document.createElement('label');
+    label.className = 'filter-checkbox-row';
+    var inp = document.createElement('input');
+    inp.type = 'checkbox';
+    inp.setAttribute('data-filter-value', value);
+    label.appendChild(inp);
+    if (color) {
+      var swatch = document.createElement('span');
+      swatch.className = 'filter-conference-swatch';
+      swatch.setAttribute('aria-hidden', 'true');
+      swatch.style.background = color;
+      label.appendChild(swatch);
+    }
+    label.appendChild(document.createTextNode(' ' + value));
+    listEl.appendChild(label);
+  }
 
-function sortRegionKeysChile(keys) {
-  const rank = {};
-  CHILE_REGIONS_ADMIN_ORDER.forEach(function (r, i) {
-    rank[r] = i;
-  });
-  const UNKNOWN = 10000;
-  return keys.slice().sort(function (a, b) {
-    const ra = Object.prototype.hasOwnProperty.call(rank, a) ? rank[a] : UNKNOWN;
-    const rb = Object.prototype.hasOwnProperty.call(rank, b) ? rank[b] : UNKNOWN;
-    if (ra !== rb) return ra - rb;
-    return String(a).localeCompare(String(b), 'es', { sensitivity: 'base' });
-  });
+  var regionList = document.getElementById('filter-region');
+  if (regionList) {
+    radiomapCountry.regionKeys().forEach(function (reg) { addOption(regionList, reg); });
+    var section = regionList.closest('.filter-section');
+    if (section) section.hidden = radiomapCountry.isAllCountries();
+  }
+  // Sólo conferencias en alcance: agregar un país no cambia los colores de otro.
+  var conferences = buildConferenceColorMap(NODES.filter(radiomapCountry.isInCountryScope));
+  var confList = document.getElementById('filter-conference');
+  if (confList) {
+    conferences.sortedNames.forEach(function (c) { addOption(confList, c, conferences.colors[c] || '#888888'); });
+  }
+  return conferences;
 }
-
-window.sortRegionKeysChile = sortRegionKeysChile;
+window.populateScopedFilterOptions = populateScopedFilterOptions;
 
 const FILTER_LIST_IDS = ['filter-banda', 'filter-region', 'filter-type', 'filter-conference'];
 
@@ -186,7 +186,8 @@ function normalizeComunaText(s) {
 var __comunaCentroidsCache = null;
 
 /**
- * Comuna centroids from the bundled Chile comuna reference (data/comunas.js), so every comuna
+ * Comuna centroids from the bundled place list (data/comunas.js; entries without `country` are Chilean),
+ * limited to the countries in scope, so every comuna
  * resolves to a coordinate even if it currently has zero stations of its own.
  * Cached in memory for the page's lifetime since COMUNAS doesn't change at runtime.
  * @returns {Object<string, {lat:number, lon:number, label:string}>} keyed by normalizeComunaText(nombre)
@@ -194,9 +195,11 @@ var __comunaCentroidsCache = null;
 function getComunaCentroids() {
   if (__comunaCentroidsCache) return __comunaCentroidsCache;
   var out = {};
+  var scope = radiomapCountry.countriesInScope();
   if (typeof COMUNAS !== 'undefined' && COMUNAS.length) {
     for (var i = 0; i < COMUNAS.length; i++) {
       var c = COMUNAS[i];
+      if (scope.indexOf(c.country || 'CL') < 0) continue;
       var key = normalizeComunaText(c.nombre);
       if (!key) continue;
       out[key] = { lat: c.lat, lon: c.lon, label: c.nombre };
@@ -311,6 +314,9 @@ function setCheckedFilterValues(listId, values) {
   if (!list) return;
   const allInput = list.querySelector('input[data-filter-all="1"]');
   const valueInputs = list.querySelectorAll('input[data-filter-value]');
+  // Valores que este país no tiene (enlace o sesión de otro) no dejan «Todas» desmarcada sin nada elegido.
+  const known = Array.from(valueInputs, function (inp) { return inp.getAttribute('data-filter-value'); });
+  values = (values || []).filter(function (v) { return known.indexOf(v) >= 0; });
   if (!values || !values.length) {
     if (allInput) allInput.checked = true;
     valueInputs.forEach(function (inp) {
@@ -353,6 +359,7 @@ function syncFilterTypeOptionsAvailability() {
 
   for (var i = 0; i < NODES.length; i++) {
     var r = NODES[i];
+    if (!radiomapCountry.isInCountryScope(r)) continue;
     var svc = getSvc(r) || '';
     if (Object.prototype.hasOwnProperty.call(counts, svc)) counts[svc]++;
   }
@@ -432,7 +439,7 @@ function buildUnifiedFilterSummaryText() {
   var bits = [];
   var b = part('filter-banda', 'bandas');
   if (b) bits.push(b);
-  var r = part('filter-region', 'regiones');
+  var r = part('filter-region', radiomapCountry.countryConfig().regionLabelPlural);
   if (r) bits.push(r);
   var t = part('filter-type', 'tipos');
   if (t) bits.push(t);
@@ -465,13 +472,13 @@ function updateFilterMultiselectSummaries() {
       sumEl.textContent = labelForValue(vals[0]);
       return;
     }
-    sumEl.textContent = vals.length + (listId === 'filter-banda' ? ' bandas' : listId === 'filter-region' ? ' regiones' : listId === 'filter-type' ? ' tipos' : ' conferencias');
+    sumEl.textContent = vals.length + (listId === 'filter-banda' ? ' bandas' : listId === 'filter-region' ? ' ' + radiomapCountry.countryConfig().regionLabelPlural : listId === 'filter-type' ? ' tipos' : ' conferencias');
   }
 
   setSummary('filter-banda', 'filter-banda-summary', 'Todas las bandas', function (v) {
     return v;
   });
-  setSummary('filter-region', 'filter-region-summary', 'Todas las regiones', function (v) {
+  setSummary('filter-region', 'filter-region-summary', radiomapCountry.countryConfig().regionAllLabel, function (v) {
     return v;
   });
   setSummary('filter-type', 'filter-type-summary', 'Todos los tipos', function (v) {
@@ -501,15 +508,15 @@ function parseMultiParam(params, key) {
 
 function urlHasShareParams() {
   const params = new URLSearchParams(window.location.search);
-  const keys = ['search', 'banda', 'region', 'echolink', 'echolinkConference', 'type', 'conference', 'near', 'nearRadius', 'mlat', 'mlon', 'zoom', 'mode', 'signal', 'sb', 'prop', 'nosb', 'sw'];
-  return keys.some(function (k) { return params.has(k); });
+  return radiomapCountry.SHARE_PARAM_KEYS.some(function (k) { return params.has(k); });
 }
 
 function saveFilterState() {
   try {
     const search = document.getElementById('search');
     const state = {
-      v: 5,
+      v: 6,
+      country: radiomapCountry.getActiveCountry(),
       search: search ? search.value || '' : '',
       bandas: getCheckedFilterValues(getFilterCheckboxListEl('filter-banda')),
       regions: getCheckedFilterValues(getFilterCheckboxListEl('filter-region')),
@@ -534,7 +541,9 @@ function loadFilterState() {
       if (searchEl && params.has('search')) searchEl.value = params.get('search') || '';
 
       setCheckedFilterValues('filter-banda', parseMultiParam(params, 'banda'));
-      setCheckedFilterValues('filter-region', parseMultiParam(params, 'region'));
+      var urlRegions = parseMultiParam(params, 'region');
+      if (!params.has('country')) urlRegions = radiomapCountry.upgradeLegacyRegions(urlRegions);
+      setCheckedFilterValues('filter-region', urlRegions);
 
       var types = parseMultiParam(params, 'type');
       if (!types.length) {
@@ -581,7 +590,19 @@ function loadFilterState() {
       var s = sessionStorage.getItem('ra-filter-state');
       if (!s) return;
       var parsed = JSON.parse(s);
-      if (parsed.v !== 2 && parsed.v !== 3 && parsed.v !== 4 && parsed.v !== 5) return;
+      if (!(parsed.v >= 2 && parsed.v <= 6)) return;
+      if (parsed.v < 6) {
+        // Antes de los países todo era Chile, y las redes nacionales estaban en GLOBAL.
+        parsed.country = 'CL';
+        parsed.regions = radiomapCountry.upgradeLegacyRegions(parsed.regions || []);
+      }
+      if (parsed.country !== radiomapCountry.getActiveCountry()) {
+        // Cambió el país: región, conferencia y distancia eran de otro; el resto se conserva.
+        parsed.regions = [];
+        parsed.conferences = [];
+        parsed.nearMe = false;
+        parsed.radiusRefSignal = null;
+      }
       if (searchEl) searchEl.value = parsed.search || '';
       setCheckedFilterValues('filter-banda', parsed.bandas || []);
       setCheckedFilterValues('filter-region', parsed.regions || []);
@@ -649,6 +670,7 @@ function getFilterCriteria() {
 }
 
 function nodeMatchesFilterCriteria(r, c, distAnchor) {
+  if (!radiomapCountry.isInCountryScope(r)) return false;
   var svc = typeof getStationServiceType === 'function' ? (getStationServiceType(r) || '') : (r.isAir ? 'atc' : '');
   if (svc === 'broadcast' && !broadcastVisible) return false;
   if (c.regions && c.regions.length) {
