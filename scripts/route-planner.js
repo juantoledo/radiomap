@@ -1,7 +1,7 @@
 /**
  * Route Planner — "Repetidores en ruta"
  * Uses OSRM (open-source routing, no API key) and Nominatim (geocoding).
- * Depends on globals: NODES, haversine, escapeHtml, escapeAttr (from earlier scripts).
+ * Depends on globals: NODES, haversine, escapeHtml, escapeAttr, buildStationRfInlineHtml (from earlier scripts).
  * Hooks into map.js via window.__radiomapLeafletMap and window.__radiomapMapClickHook.
  */
 (function () {
@@ -234,10 +234,10 @@
         fillOpacity: 0.25,
         interactive: true,
       }).bindTooltip(
-        '<strong>' + s.node.signal + '</strong><br>'
-        + (s.node.rx ? s.node.rx + ' MHz' : '') + (s.node.tono ? ' · ' + s.node.tono + ' Hz' : '')
-        + '<br>' + s.posKm + ' km desde inicio',
-        { sticky: true }
+        '<div class="rpt-tooltip-inner">' + escapeHtml(s.node.signal) + '<br>'
+        + buildStationRfInlineHtml(s.node)
+        + '<br><span class="rpt-tooltip-meta">' + s.posKm + ' km desde inicio</span></div>',
+        { sticky: true, className: 'rpt-tooltip' }
       ).on('click', function () {
         var idx = (typeof NODES !== 'undefined' ? NODES : []).indexOf(s.node);
         if (idx >= 0 && typeof window.selectRepeater === 'function') window.selectRepeater(idx, 'route_planner');

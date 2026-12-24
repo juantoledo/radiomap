@@ -285,8 +285,7 @@
       panel.innerHTML = addBtn + stored.map(function (s) {
         var slug = s.banda ? bandaSlug(s.banda) : '';
         var meta = '';
-        if (s.rx)    meta += '<span class="ms-meta-freq"><span class="ms-meta-label">RX</span> ' + esc(s.rx) + '</span>';
-        if (s.tx)    meta += '<span class="ms-meta-freq"><span class="ms-meta-label">TX</span> ' + esc(s.tx) + '</span>';
+        if (typeof window.buildStationRfInlineHtml === 'function') meta += window.buildStationRfInlineHtml(s);
         if (s.banda) meta += '<span class="ms-meta-banda">' + esc(s.banda.replace('/FM','')) + '</span>';
         return '<div class="my-station-row"' + (slug ? ' data-banda="' + slug + '"' : '') + '>' +
           '<div class="my-station-info">' +
@@ -560,20 +559,20 @@
                 '<div class="ms-form-row ms-form-row--freq">' +
                   '<div class="ms-form-field">' +
                     '<label class="ms-form-label" for="ms-f-rx">RX (MHz)</label>' +
-                    '<input type="text" id="ms-f-rx" class="ms-form-input ms-form-input--mono" placeholder="146.000">' +
+                    '<input type="text" id="ms-f-rx" class="ms-form-input ms-form-input--freq" placeholder="146.000">' +
                   '</div>' +
                   '<button type="button" id="ms-copy-rx" class="ms-copy-rx-btn" title="Copiar RX a TX" aria-label="Copiar RX a TX">' +
                     '<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>' +
                   '</button>' +
                   '<div class="ms-form-field">' +
                     '<label class="ms-form-label" for="ms-f-tx">TX (MHz)</label>' +
-                    '<input type="text" id="ms-f-tx" class="ms-form-input ms-form-input--mono" placeholder="146.000">' +
+                    '<input type="text" id="ms-f-tx" class="ms-form-input ms-form-input--freq" placeholder="146.000">' +
                   '</div>' +
                 '</div>' +
                 '<div class="ms-form-row">' +
                   '<div class="ms-form-field">' +
                     '<label class="ms-form-label" for="ms-f-tono">Tono (Hz)</label>' +
-                    '<input type="text" id="ms-f-tono" class="ms-form-input ms-form-input--mono" placeholder="88.5">' +
+                    '<input type="text" id="ms-f-tono" class="ms-form-input ms-form-input--freq" placeholder="88.5">' +
                   '</div>' +
                   '<div class="ms-form-field">' +
                     '<label class="ms-form-label" for="ms-f-potencia">Potencia (W)</label>' +
