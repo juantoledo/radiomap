@@ -1,18 +1,16 @@
 /**
  * Route Planner — "Repetidores en ruta"
  * Uses OSRM (open-source routing, no API key) and Nominatim (geocoding).
- * Depends on globals: NODES, haversine, escapeHtml, escapeAttr, buildStationRfInlineHtml (from earlier scripts).
+ * Depends on globals: NODES, radiomapCountry, haversine, escapeHtml, escapeAttr, buildStationRfInlineHtml (from earlier scripts).
  * Hooks into map.js via window.__radiomapLeafletMap and window.__radiomapMapClickHook.
  */
 (function () {
   'use strict';
 
-  // Chile bounding box — mainland + Easter Island + Juan Fernández
-  var CHILE_BBOX = { minLat: -56.0, maxLat: -17.0, minLon: -110.0, maxLon: -65.5 };
-
-  function isInChile(lat, lon) {
-    return lat >= CHILE_BBOX.minLat && lat <= CHILE_BBOX.maxLat
-        && lon >= CHILE_BBOX.minLon && lon <= CHILE_BBOX.maxLon;
+  /** «fuera de Chile», o el texto genérico con todos los países. */
+  function outsideText() {
+    var name = radiomapCountry.activeCountryName();
+    return name ? 'fuera de ' + name : 'fuera de los países disponibles';
   }
 
   // ── State ──────────────────────────────────────────────────────
@@ -69,7 +67,8 @@
 
   function geocode(query, callback) {
     var url = 'https://nominatim.openstreetmap.org/search?format=json&q='
-      + encodeURIComponent(query) + '&countrycodes=cl&limit=1';
+      + encodeURIComponent(query)
+      + '&countrycodes=' + radiomapCountry.countriesInScope().join(',').toLowerCase() + '&limit=1';
     fetch(url, { headers: { 'Accept-Language': 'es' } })
       .then(function (r) { return r.json(); })
       .then(function (data) {
@@ -145,7 +144,7 @@
     nodes.forEach(function (node) {
       if (node.lat == null || node.lon == null
         || typeof node.lat !== 'number' || typeof node.lon !== 'number') return;
-      if (node.serviceType === 'broadcast') return;
+      if (node.serviceType === 'broadcast' || !radiomapCountry.isInCountryScope(node)) return;
       var dist = minDistToPolyline(node.lat, node.lon, coords);
       if (dist > corridorKm) return;
       results.push({
@@ -274,11 +273,11 @@
   /** Called by map.js click hook. */
   function handleMapClick(lat, lon) {
     if (!pickMode) return;
-    if (!isInChile(lat, lon)) {
+    if (!radiomapCountry.isPointInScope(lat, lon)) {
       var hint = document.getElementById('route-pick-hint');
       if (hint) {
         var prev = hint.textContent;
-        hint.textContent = 'Punto fuera del territorio chileno.';
+        hint.textContent = 'Punto ' + outsideText() + '.';
         hint.removeAttribute('hidden');
         setTimeout(function () { hint.textContent = prev; }, 2000);
       }
@@ -327,8 +326,9 @@
     if (!text)  { callback(new Error('Ingresa o selecciona el punto de ' + (which === 'from' ? 'inicio' : 'destino') + '.')); return; }
 
     geocode(text, function (err, pt) {
-      if (err || !pt) { callback(new Error('No se encontró «' + text + '» en Chile.')); return; }
-      if (!isInChile(pt.lat, pt.lon)) { callback(new Error('«' + text + '» está fuera del territorio chileno.')); return; }
+      var country = radiomapCountry.activeCountryName();
+      if (err || !pt) { callback(new Error('No se encontró «' + text + '»' + (country ? ' en ' + country : '') + '.')); return; }
+      if (!radiomapCountry.isPointInScope(pt.lat, pt.lon)) { callback(new Error('«' + text + '» está ' + outsideText() + '.')); return; }
       if (which === 'from') { fromPoint = pt; } else { toPoint = pt; }
       if (inputEl) inputEl.value = pt.name;
       placePin(which, pt.lat, pt.lon, pt.name);

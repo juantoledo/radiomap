@@ -26,7 +26,12 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build data.js from CSV
-        run: python scripts/csv-to-datajs.py
+        run: |
+          python scripts/ci/test_countries.py
+          node scripts/ci/test_countries.js
+          python scripts/ci/test_import_enacom.py
+          python scripts/ci/validate-csv.py
+          python scripts/csv-to-datajs.py
 
       - name: Build shortwave.js from EiBi
         run: |
@@ -94,7 +99,12 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build data.js from CSV
-        run: python scripts/csv-to-datajs.py
+        run: |
+          python scripts/ci/test_countries.py
+          node scripts/ci/test_countries.js
+          python scripts/ci/test_import_enacom.py
+          python scripts/ci/validate-csv.py
+          python scripts/csv-to-datajs.py
 
       - name: Build shortwave.js from EiBi
         run: |

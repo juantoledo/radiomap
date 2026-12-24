@@ -11,14 +11,14 @@
 <link rel="icon" href="images/favicon.svg?v=__VERSION__" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/favicon-og.png?v=__VERSION__">
 <link rel="manifest" href="manifest.json?v=__VERSION__">
-<title>Radiomap — Estadísticas de estaciones de radio en Chile</title>
-<meta name="description" content="Estadísticas de estaciones de radio en Chile: repetidoras de radioaficionados, broadcast AM/FM y ATC por banda, región, tipo y red, más horarios de onda corta (EiBi).">
+<title>Radiomap — Estadísticas de estaciones de radio en Chile, Argentina y Perú</title>
+<meta name="description" content="Estadísticas de estaciones de radio en Chile, Argentina y Perú: repetidoras de radioaficionados, broadcast AM/FM y ATC por banda, región, tipo y red, más horarios de onda corta (EiBi).">
 <meta name="theme-color" content="#0d1520">
 <link rel="canonical" href="https://www.radiomap.cl/estadisticas.html">
 <meta property="og:site_name" content="Radiomap">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Radiomap — Estadísticas de estaciones de radio en Chile">
-<meta property="og:description" content="Repetidoras de radioaficionados, broadcast AM/FM, ATC y onda corta en Chile: banda, región, tipo y red.">
+<meta property="og:title" content="Radiomap — Estadísticas de estaciones de radio en Chile, Argentina y Perú">
+<meta property="og:description" content="Repetidoras de radioaficionados, broadcast AM/FM, ATC y onda corta en Chile, Argentina y Perú: banda, región, tipo y red.">
 <meta property="og:url" content="https://www.radiomap.cl/estadisticas.html">
 <meta property="og:image" content="https://www.radiomap.cl/images/favicon-og.png?v=__VERSION__">
 <meta property="og:image:secure_url" content="https://www.radiomap.cl/images/favicon-og.png?v=__VERSION__">
@@ -28,8 +28,8 @@
 <meta property="og:image:alt" content="Radiomap — logotipo">
 <meta property="og:locale" content="es_CL">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Radiomap — Estadísticas de estaciones de radio en Chile">
-<meta name="twitter:description" content="Repetidoras de radioaficionados, broadcast AM/FM, ATC y onda corta en Chile: banda, región, tipo y red.">
+<meta name="twitter:title" content="Radiomap — Estadísticas de estaciones de radio en Chile, Argentina y Perú">
+<meta name="twitter:description" content="Repetidoras de radioaficionados, broadcast AM/FM, ATC y onda corta en Chile, Argentina y Perú: banda, región, tipo y red.">
 <meta name="twitter:image" content="https://www.radiomap.cl/images/favicon-og.png?v=__VERSION__">
 <meta name="twitter:image:alt" content="Radiomap — logotipo">
 <meta name="twitter:site" content="@radiomap_cl">
@@ -41,7 +41,7 @@
 <link rel="stylesheet" href="css/theme.css?v=__VERSION__">
 </head>
 <body class="page-stats">
-<h1 class="sr-only">Radiomap — Estadísticas de estaciones de radio en Chile</h1>
+<h1 class="sr-only">Radiomap — Estadísticas de estaciones de radio en Chile, Argentina y Perú</h1>
 <div id="app">
 
 <!-- HEADER -->
@@ -78,7 +78,7 @@
 <!-- STATS CONTENT -->
 <main class="stats-page" aria-label="Estadísticas de estaciones de radio">
 
-  <!-- KPI row (dataset completo) -->
+  <!-- KPI row (país activo, sin filtro de categoría) -->
   <div class="stats-overview">
     <div class="stats-kpi" style="--kpi-c:var(--text-bright)">
       <div class="stats-kpi__value" id="stats-total">—</div>
@@ -140,7 +140,7 @@
 
   <!-- Por región -->
   <section class="stats-section" id="stats-region-section">
-    <h2 class="stats-section__title">Por región</h2>
+    <h2 class="stats-section__title" id="stats-region-title">Por región</h2>
     <div id="stats-region-chart"></div>
   </section>
 
@@ -218,6 +218,7 @@
 </div><!-- #app -->
 
 <script defer src="data/data.js?v=__VERSION__"></script>
+<script defer src="scripts/countries.js?v=__VERSION__"></script>
 <script defer src="scripts/my-stations.js?v=__VERSION__"></script>
 <script defer src="scripts/help.js?v=__VERSION__"></script>
 <script defer src="scripts/analytics.js?v=__VERSION__"></script>

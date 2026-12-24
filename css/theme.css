@@ -76,7 +76,7 @@
   /* RX / TX / tono y kHz de onda corta. Goldman no tiene cifras tabulares. */
   --font-freq: 'Goldman', var(--font-mono);
   --rf-value: var(--accent);
-  --rf-tile-value: clamp(1.125rem, 6.9cqi, 2.125rem);
+  --rf-tile-value: clamp(0.875rem, 5.8cqi, 2.125rem);
   --rf-tile-value-single: clamp(1.75rem, 10.5cqi, 2.75rem);
   /* Typography scale — rem for WCAG scalability; min 12px for small text */
   --fs-xxs: 0.75rem;   /* 12px — minimum for badges/labels */
@@ -495,6 +495,84 @@ html[data-theme="light"] .header-view-switch__segment--stats.current {
   margin-left: auto;
   flex-shrink: 0;
 }
+
+/* Selector de país (countries.js): sólo existe con más de un país. Se ve el nombre (código en móvil)
+   junto a la bandera y encima, transparente, el <select> nativo. */
+.country-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  padding: 0 6px 0 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text-bright);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.country-switch:hover { border-color: var(--accent); }
+.country-switch:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.country-flag { flex: none; width: 21px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.45); }
+.country-flag--all { height: auto; box-shadow: none; font-size: 19px; line-height: 1; text-align: center; color: var(--accent); }
+.country-flag--all::before { content: 'public'; } /* ícono por CSS: así no se suma al texto de la opción */
+.country-switch > .country-flag { margin-right: 6px; }
+.country-switch__code { display: none; }
+.country-switch__arrow { font-size: 18px; color: var(--text-dim); }
+.country-switch select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px; /* iOS amplía la página al enfocar un control menor a 16px */
+}
+.country-switch option { background: var(--surface); color: var(--text); }
+/* Lista abierta con banderas; los demás navegadores muestran la suya, sólo con nombres */
+@supports (appearance: base-select) {
+  .country-switch select, .country-switch select::picker(select) { appearance: base-select; }
+  .country-switch select::picker(select) {
+    margin-top: 4px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .country-switch option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-family: var(--font-sans);
+    font-size: var(--fs-sm);
+  }
+  .country-switch option:hover, .country-switch option:focus-visible { background: var(--surface2); }
+  .country-switch option:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .country-switch option:checked { font-weight: 700; color: var(--text-bright); }
+  .country-switch option::checkmark { order: 1; margin-left: auto; color: var(--accent); }
+}
+
+/* Lista con todos los países: título de cada bloque de regiones */
+.country-zone-head {
+  margin: 28px 0 12px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-lg, 1.15rem);
+  font-weight: 600;
+  color: var(--text-bright);
+}
+.country-zone-head:first-child { margin-top: 0; }
+.country-zone-head__count { font-size: var(--fs-sm); font-weight: 400; color: var(--text-dim); }
+.filter-section[hidden], .ms-form-field[hidden] { display: none !important; }
 
 /* ── Map page: layout ────────────────────────────────────────────────────── */
 #app {
@@ -1666,7 +1744,7 @@ html[data-theme="light"] .btn-toggle-propagation[aria-pressed="true"] {
   color: var(--text-dim);
 }
 .sd-list { display: grid; gap: 4px; }
-.sd-item { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.sd-item { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); gap: 10px; align-items: baseline; }
 .sd-item dt { color: var(--text-dim); }
 .sd-item dd { min-width: 0; overflow-wrap: anywhere; }
 .sd-section .badge-echolink,
@@ -3556,6 +3634,30 @@ html[data-theme="light"] .rpt-table th { color: var(--text-dim); }
 html[data-theme="light"] .rpt-table td { color: var(--text); }
 html[data-theme="light"] .rpt-table tbody tr { border-bottom-color: rgba(0,0,0,0.08); }
 
+/* Cabecera en tableta y ventanas medianas: botones sólo con ícono y país con su código, para que quepa */
+@media (min-width: 769px) and (max-width: 1240px) {
+  .header-actions .header-action-link__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .header-actions .header-action-link.btn-download { position: relative; width: 40px; min-width: 40px; padding: 0; justify-content: center; }
+  .country-switch__name { display: none; }
+  .country-switch__code { display: inline; }
+}
+@media (min-width: 769px) and (max-width: 1000px) {
+  .header { gap: 8px; padding-left: 14px; padding-right: 14px; }
+  .header-map-tools, .header-actions { gap: 5px; }
+  .header-view-switch__segment { padding-left: 9px; padding-right: 9px; }
+  /* Ko-fi: sólo la taza del botón */
+  .header-link-icon.header-link-kofi { width: 34px; padding: 0; overflow: hidden; }
+  .header-link-kofi img { width: 34px; object-fit: cover; object-position: left; border-radius: 8px; flex: none; }
+}
+
 /* ── Responsive: map page ────────────────────────────────────────────────── */
 @media (max-width: 768px) {
   .header {
@@ -3598,6 +3700,12 @@ html[data-theme="light"] .rpt-table tbody tr { border-bottom-color: rgba(0,0,0,0
     margin-left: 0;
     gap: 4px;
   }
+  .country-switch { min-height: 34px; padding: 0 2px 0 7px; gap: 0; font-size: var(--fs-xxs); }
+  .country-switch__name { display: none; }
+  .country-switch__code { display: inline; }
+  .country-switch > .country-flag { margin-right: 4px; }
+  .country-switch > .country-flag--all { margin-right: 0; }
+  .country-switch__arrow { font-size: 15px; }
   .header.header--app-bar .header-actions .header-action-link__text {
     position: absolute;
     width: 1px;
@@ -4182,6 +4290,12 @@ html[data-theme="light"] .rpt-table tbody tr { border-bottom-color: rgba(0,0,0,0
     gap: 3px;
   }
   .header-signal { font-size: var(--fs-xxs); letter-spacing: 0.04em; gap: 5px; }
+  /* Selector de país dentro del menú ☰: fila completa, con el nombre */
+  .header-menu .country-switch { display: flex; min-height: 44px; padding: 0 10px 0 12px; font-size: var(--fs-sm); }
+  .header-menu .country-switch__name { display: inline; }
+  .header-menu .country-switch > .country-flag { margin-right: 10px; }
+  .header-menu .country-switch__code { display: none; }
+  .header-menu .country-switch__arrow { margin-left: auto; font-size: 18px; }
   .header-nav { gap: 3px; }
   .header-view-switch__segment {
     padding: 5px 8px;
@@ -4982,6 +5096,7 @@ html[data-theme="light"] .route-toggle-btn[aria-pressed="true"] {
 }
 .route-toggle-btn:disabled,
 .global-toggle-btn:disabled,
+.broadcast-toggle-btn[hidden] { display: none !important; }
 .broadcast-toggle-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;

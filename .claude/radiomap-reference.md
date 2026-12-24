@@ -8,7 +8,7 @@ Companion to [`CLAUDE.md`](../CLAUDE.md). URL/query details, globals, script rol
 |--------|------|
 | `VERSION` | String; CI bumps on push to `main`; HTML uses `__VERSION__` for cache bust |
 | `NODES` | Array of station objects consumed by map, list, export, share |
-| `REGION_COLORS` | Map region name → hex color for map UI |
+| `COUNTRIES` | `data/countries.json` inlined: ISO code → `name`, labels, `timeZone`, `view`, `bounds`, ordered `regions` (`{name, color}`). Read it through `radiomapCountry` (`countries.js`), not directly |
 
 Node objects follow CSV-derived fields (see `data/README.md`); the generator may add normalized booleans or extra keys — inspect `csv-to-datajs.py` / sample `NODES[0]` when in doubt.
 
@@ -20,7 +20,7 @@ Node objects follow CSV-derived fields (see `data/README.md`); the generator may
 
 ## CSV column order (one line)
 
-`signal`, `nombre`, `comuna`, `ubicacion`, `lat`, `lon`, `potencia`, `ganancia`, `banda`, `rx`, `tx`, `tono`, `region`, `otorga`, `vence`, `isEcholink`, `conference`, `isDMR`, `serviceType`, `color`, `slot`, `tg`, `website`, `notes`, `labels`
+`signal`, `nombre`, `comuna`, `ubicacion`, `lat`, `lon`, `potencia`, `ganancia`, `banda`, `rx`, `tx`, `tono`, `country`, `region`, `otorga`, `vence`, `isEcholink`, `conference`, `isDMR`, `serviceType`, `color`, `slot`, `tg`, `website`, `notes`, `labels`
 
 (Confirm against `data/README.md` if the pipeline adds columns.)
 
@@ -32,7 +32,8 @@ Implemented in [`scripts/share-view.js`](../scripts/share-view.js) (build) and [
 |-------|--------|
 | `search` | Free-text search |
 | `banda` | Repeatable or comma-separated → band filters |
-| `region` | Repeatable or comma-separated → region filters |
+| `country` | Active country (`CL`, …) or `all`. Always written by share links; alone, it does not reset filters. Missing: country of `signal`, else `CL` if any other share param is present, else session / saved choice. Resolved in `countries.js` (`resolveCountry`) |
+| `region` | Repeatable or comma-separated → region filters (of the active country). Without `country`, `GLOBAL` also selects `NACIONAL` (older links) |
 | `type` | Repeatable or comma-separated; filter types (e.g. echolink, dmr, radioclub) |
 | `conference` | Repeatable or comma-separated |
 | `echolink` | Legacy: `only` / `no` maps to type filters if `type` absent |
@@ -74,6 +75,7 @@ Generated at deploy by `scripts/build-freq-api.py`, never committed. Contract (s
 | `dmr-ui.js` | DMR chips / blocks in shared UI |
 | `station-display.js` | Field visibility / empty helpers |
 | `station-detail-ui.js` | Shared station detail (map sidebar + list dialog): RX/TX/tone tiles (`stationRfModel`, `buildStationRfHtml`), compact RF line (`buildStationRfInlineHtml`), badges and sections; AM in kHz |
+| `countries.js` | `window.radiomapCountry`: active country, scope (`isInCountryScope`), regions and colours, labels, bounds, header selector |
 | `location-filter.js` | Near me, filters, URL/session restore |
 | `share-view.js` | Build share URLs, copy/share handlers |
 | `export-csv.js` | Generic CSV download (Spanish headers, all fields) |

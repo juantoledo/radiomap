@@ -1,6 +1,6 @@
 /**
  * Map view — Leaflet map, circles, markers, sidebar, filters
- * Requires: conference-colors.js (buildConferenceColorMap), utils.js (escapeHtml, escapeAttr), data/data.js (NODES, REGION_COLORS, VERSION), location-filter.js (getVisibleNodeIndices), export-csv.js, theme.js, help.js, station-display.js (hasStationFieldValue), station-detail-ui.js (buildStationDetailHtml, buildStationBadgesHtml, buildStationRfInlineHtml), station-service-icons.js (getStationServiceType, stationServiceIconInlineHtml, …), propagation-map.js (radiomapPropagation: overlay + leyenda dBm flotante en el mapa), global-groups.js (GLOBAL_GROUPS, classifyGlobalStation — shared with list.js)
+ * Requires: conference-colors.js (buildConferenceColorMap), utils.js (escapeHtml, escapeAttr), data/data.js (NODES, COUNTRIES, VERSION), countries.js (radiomapCountry), location-filter.js (getVisibleNodeIndices), export-csv.js, theme.js, help.js, station-display.js (hasStationFieldValue), station-detail-ui.js (buildStationDetailHtml, buildStationBadgesHtml, buildStationRfInlineHtml), station-service-icons.js (getStationServiceType, stationServiceIconInlineHtml, …), propagation-map.js (radiomapPropagation: overlay + leyenda dBm flotante en el mapa), global-groups.js (GLOBAL_GROUPS, classifyGlobalStation — shared with list.js)
  */
 (function() {
   if (typeof NODES === 'undefined' || !NODES.length) return;
@@ -35,21 +35,30 @@
   const DISPLAY_CIRCLE_RADIUS_KM = 25;
   /** Máx. distancia entre coordenadas para listar «nodos cercanos» en el panel. */
   const NEIGHBOR_MAX_KM = 50;
-  NODES.forEach((r,i)=>{
-    r._idx = i;
+  NODES.forEach((r,i)=>{ r._idx = i; });
+
+  function hasCoords(r){
+    return typeof r.lat === 'number' && typeof r.lon === 'number';
+  }
+  /** Estaciones a menos de NEIGHBOR_MAX_KM, por distancia. Se calcula al consultarla (no todos los pares al cargar). */
+  function neighborsOf(idx){
+    const r = NODES[idx];
+    if (!r) return [];
+    if (r._neighbors) return r._neighbors;
     r._neighbors = [];
-    if (r.lat == null || r.lon == null || (typeof r.lat !== 'number') || (typeof r.lon !== 'number')) return;
-    NODES.forEach((s,j)=>{
-      if(i===j) return;
-      if (s.lat == null || s.lon == null || (typeof s.lat !== 'number') || (typeof s.lon !== 'number')) return;
-      const d = haversine(r.lat,r.lon,s.lat,s.lon);
-      if(d < NEIGHBOR_MAX_KM) r._neighbors.push({idx:j, dist:Math.round(d)});
-    });
-    r._neighbors.sort((a,b)=>a.dist-b.dist);
-  });
+    if (hasCoords(r)) {
+      NODES.forEach((s,j)=>{
+        if (j === idx || !hasCoords(s)) return;
+        const d = haversine(r.lat,r.lon,s.lat,s.lon);
+        if (d < NEIGHBOR_MAX_KM) r._neighbors.push({idx:j, dist:Math.round(d)});
+      });
+      r._neighbors.sort((a,b)=>a.dist-b.dist);
+    }
+    return r._neighbors;
+  }
 
   const map = L.map('map', {
-    center: [-33.5, -70.6],
+    center: L.latLngBounds(radiomapCountry.scopeBounds('view')).getCenter(),
     zoom: 5,
     zoomControl: false,
     attributionControl: true,
@@ -208,6 +217,7 @@
           p.delete('prop');
         }
       }
+      radiomapCountry.syncCountryParam(p);
       var qs = p.toString();
       history.replaceState(null, '', u.pathname + (qs ? '?' + qs : '') + u.hash);
     } catch (eSync) { /* ignore */ }
@@ -273,41 +283,7 @@
   let selectedIdx = null;
   let visibleSet = new Set(NODES.map(r=>r._idx));
 
-  const regionNames = sortRegionKeysChile(Object.keys(REGION_COLORS || {}).filter(Boolean));
-  const filterRegion = document.getElementById('filter-region');
-  if (filterRegion) {
-    regionNames.forEach(reg => {
-      const label = document.createElement('label');
-      label.className = 'filter-checkbox-row';
-      const inp = document.createElement('input');
-      inp.type = 'checkbox';
-      inp.setAttribute('data-filter-value', reg);
-      label.appendChild(inp);
-      label.appendChild(document.createTextNode(' ' + reg));
-      filterRegion.appendChild(label);
-    });
-  }
-  var _confColorMap = typeof buildConferenceColorMap === 'function' ? buildConferenceColorMap(NODES) : { sortedNames: [], colors: {} };
-  const sortedConferenceNames = _confColorMap.sortedNames;
-  const CONFERENCE_COLORS = _confColorMap.colors;
-  const filterConf = document.getElementById('filter-conference');
-  if (filterConf) {
-    sortedConferenceNames.forEach(function (c) {
-      const label = document.createElement('label');
-      label.className = 'filter-checkbox-row';
-      const inp = document.createElement('input');
-      inp.type = 'checkbox';
-      inp.setAttribute('data-filter-value', c);
-      const swatch = document.createElement('span');
-      swatch.className = 'filter-conference-swatch';
-      swatch.setAttribute('aria-hidden', 'true');
-      swatch.style.background = CONFERENCE_COLORS[c] || '#888888';
-      label.appendChild(inp);
-      label.appendChild(swatch);
-      label.appendChild(document.createTextNode(' ' + c));
-      filterConf.appendChild(label);
-    });
-  }
+  const CONFERENCE_COLORS = populateScopedFilterOptions().colors;
   if (typeof loadFilterState === 'function') loadFilterState();
   if (typeof syncFilterTypeOptionsAvailability === 'function') syncFilterTypeOptionsAvailability();
 
@@ -331,13 +307,7 @@
         map.setView([distAnchor.lat, distAnchor.lon], 10);
       } else {
         try {
-          map.fitBounds(
-            [
-              [-55, -76],
-              [-17, -66],
-            ],
-            { padding: FIT_BOUNDS_PADDING }
-          );
+          map.fitBounds(radiomapCountry.scopeBounds('view'), { padding: FIT_BOUNDS_PADDING });
         } catch (e) { /* ignore */ }
       }
       return;
@@ -421,6 +391,7 @@
     const displayPos = buildDisplayPositions();
 
     var critMarkers = typeof getFilterCriteria === 'function' ? getFilterCriteria() : { conferences: [] };
+    const neighborIdxs = new Set(selectedIdx !== null ? neighborsOf(selectedIdx).map(n=>n.idx) : []);
     var useConferenceColors =
       critMarkers.conferences &&
       critMarkers.conferences.length > 0;
@@ -429,14 +400,14 @@
       if (r.lat == null || r.lon == null) return;
       if (!visibleSet.has(r._idx)) return;
       const confTrim = (r.conference || '').trim();
-      let color = REGION_COLORS[r.region] || '#5e35b1';
+      let color = radiomapCountry.regionColor(r);
       let rgb = hexToRgb(color);
       if (useConferenceColors && critMarkers.conferences.indexOf(confTrim) >= 0 && CONFERENCE_COLORS[confTrim]) {
         color = CONFERENCE_COLORS[confTrim];
         rgb = hslStringToRgbComma(color);
       }
       const isSelected = r._idx === selectedIdx;
-      const isNeighbor = selectedIdx !== null && NODES[selectedIdx]._neighbors.some(n=>n.idx===r._idx);
+      const isNeighbor = neighborIdxs.has(r._idx);
       const [mLat, mLon] = displayPos.has(r._idx) ? displayPos.get(r._idx) : [r.lat, r.lon];
 
       if(currentMode === 'circles' || currentMode === 'both'){
@@ -636,7 +607,7 @@
 
   let globalViewActive = false;
 
-  /** Renders the GLOBAL-region stations (HF nets, CB channels, national/international nets), grouped, into the panel that overlays the map. Uses GLOBAL_GROUPS/classifyGlobalStation from scripts/global-groups.js (shared with list.js). */
+  /** Renders the GLOBAL (CB, FRS, international calling channels) and NACIONAL (the country's own nets) stations, grouped, into the panel that overlays the map. Uses GLOBAL_GROUPS/classifyGlobalStation from scripts/global-groups.js (shared with list.js). */
   function renderGlobalPanel(){
     var body = document.getElementById('global-panel-body');
     var countEl = document.getElementById('global-panel-count');
@@ -645,7 +616,7 @@
     c = Object.assign({}, c, { regions: [] });
     var isFiltering = !!c.q || (c.bandas && c.bandas.length) || (c.types && c.types.length) || (c.conferences && c.conferences.length);
     var rows = NODES.filter(function (r) {
-      return r.region === 'GLOBAL' && (typeof nodeMatchesFilterCriteria !== 'function' || nodeMatchesFilterCriteria(r, c, null));
+      return radiomapCountry.isNationalOrGlobal(r) && (typeof nodeMatchesFilterCriteria !== 'function' || nodeMatchesFilterCriteria(r, c, null));
     }).slice().sort(function (a, b) {
       return String(a.signal || '').localeCompare(String(b.signal || ''), 'es', { sensitivity: 'base' });
     });
@@ -752,8 +723,8 @@
       setSidebarOpen(false);
     }
     document.getElementById('shown-count').textContent = visibleSet.size;
-    document.getElementById('total-count').textContent = NODES.length;
-    document.getElementById('regions-count').textContent = new Set(visibleNodes.map(r => r.region || '')).size;
+    document.getElementById('total-count').textContent = radiomapCountry.countStationsInScope();
+    document.getElementById('regions-count').textContent = radiomapCountry.countRegions(visibleNodes);
     document.getElementById('clubs-count').textContent = new Set(visibleNodes.map(r => r.nombre).filter(Boolean)).size;
     document.getElementById('filter-nearme').textContent =
       typeof formatNearMeFilterSuffix === 'function' ? formatNearMeFilterSuffix() : (distAnchor ? ' · filtro distancia' : '');
@@ -764,7 +735,7 @@
     if (selectedIdx !== null && NODES[selectedIdx]) {
       syncPropagationSidebarUI(NODES[selectedIdx]);
     }
-    // Con onda corta activa, el buscador también filtra esa capa: encuadrar sus coincidencias, no volver a Chile.
+    // Con onda corta activa, el buscador también filtra esa capa: encuadrar sus coincidencias, no volver al país.
     var shortwaveOn = !!(window.radiomapShortwave && window.radiomapShortwave.isOn());
     if (shortwaveOn) {
       if (!opts.skipFitBounds) window.radiomapShortwave.onSearch();
@@ -870,7 +841,7 @@
 
   function showSidebar(idx){
     const r = NODES[idx];
-    const color = REGION_COLORS[r.region] || '#5e35b1';
+    const color = radiomapCountry.regionColor(r);
     const club = r.nombre || getClubName(r.signal);
     var sbSig = document.getElementById('sb-signal');
     var wurl = safeWebsiteUrl(r.website);
@@ -915,12 +886,12 @@
         '</div>';
     }
 
-    const filteredNeighbors = [{idx: idx, dist: 0}, ...r._neighbors.filter(n=>visibleSet.has(n.idx))].sort((a,b)=>a.dist-b.dist);
+    const filteredNeighbors = [{idx: idx, dist: 0}, ...neighborsOf(idx).filter(n=>visibleSet.has(n.idx))].sort((a,b)=>a.dist-b.dist);
     if(filteredNeighbors.length > 0){
       html += '<div class="sb-section-title">NODOS CERCANOS <span class="sb-neighbor-actions"><a href="#" class="sb-download-neighbors" onclick="openNeighborsExportDialog();return false" title="Descargar nodos cercanos como CSV"><span class="material-symbols-outlined" aria-hidden="true">download</span> CSV</a><a href="#" class="sb-share-neighbors" onclick="shareNeighbors();return false" title="Compartir enlace con filtros, mapa y esta estación (panel de nodos cercanos)"><span class="material-symbols-outlined" aria-hidden="true">share</span> Compartir</a></span></div>';
       html += filteredNeighbors.map(n=>{
         const nb = NODES[n.idx];
-        const nc = REGION_COLORS[nb.region]||'#5e35b1';
+        const nc = radiomapCountry.regionColor(nb);
         const rfInlineN = buildStationRfInlineHtml(nb);
         const rawClubN = (nb.nombre || getClubName(nb.signal) || '').trim();
         const metaPieces = [];
@@ -966,7 +937,7 @@
   function downloadNeighborsCSV(){
     if(selectedIdx == null) return;
     const r = NODES[selectedIdx];
-    const filteredNeighbors = [{idx: selectedIdx, dist: 0}, ...(r._neighbors || []).filter(n=>visibleSet.has(n.idx))].sort((a,b)=>a.dist-b.dist);
+    const filteredNeighbors = [{idx: selectedIdx, dist: 0}, ...neighborsOf(selectedIdx).filter(n=>visibleSet.has(n.idx))].sort((a,b)=>a.dist-b.dist);
     if(filteredNeighbors.length === 0) return;
     const esc = v => (v == null || v === '') ? '' : (''+v).includes(',') || (''+v).includes('"') ? '"' + (''+v).replace(/"/g, '""') + '"' : ''+v;
     const headers = ['Estación','Señal nodo cercano','Club','Región','Comuna','RX (MHz)','TX (MHz)','Tono (Hz)','Banda','Etiquetas','Distancia (km)'];
@@ -988,7 +959,7 @@
     const dialog = document.getElementById('export-dialog');
     if (!dialog) return;
     const r = NODES[selectedIdx];
-    const filteredNeighbors = [{idx: selectedIdx, dist: 0}, ...(r._neighbors || []).filter(n=>visibleSet.has(n.idx))].sort((a,b)=>a.dist-b.dist);
+    const filteredNeighbors = [{idx: selectedIdx, dist: 0}, ...neighborsOf(selectedIdx).filter(n=>visibleSet.has(n.idx))].sort((a,b)=>a.dist-b.dist);
     if(filteredNeighbors.length === 0) return;
     const exportRows = filteredNeighbors.map(n => NODES[n.idx]);
     const criteria = { signal: r.signal, context: 'neighbors' };
@@ -1036,7 +1007,7 @@
   function shareNeighbors(){
     if(selectedIdx == null) return;
     const r = NODES[selectedIdx];
-    const filteredNeighbors = [{idx: selectedIdx, dist: 0}, ...(r._neighbors || []).filter(n=>visibleSet.has(n.idx))].sort((a,b)=>a.dist-b.dist);
+    const filteredNeighbors = [{idx: selectedIdx, dist: 0}, ...neighborsOf(selectedIdx).filter(n=>visibleSet.has(n.idx))].sort((a,b)=>a.dist-b.dist);
     if(filteredNeighbors.length === 0) return;
     /** Same as “Compartir vista”: filtros, cerca de mí, mapa (mlat/mlon/zoom/mode) y signal de la repetidora abierta → al abrir se selecciona y se ve “Nodos cercanos”. */
     if (typeof radiomapPerformShare === 'function') {
@@ -1045,7 +1016,7 @@
     }
     const urlStr = typeof buildShareViewURL === 'function' ? buildShareViewURL() : window.location.href;
     const title = r.signal || 'Radiomap';
-    const text = '¡Hola! Te comparto esta vista del mapa de estaciones de radio en Chile: ' + urlStr;
+    const text = '¡Hola! Te comparto esta vista del mapa de estaciones de radio: ' + urlStr;
     if (navigator.share) {
       navigator.share({ title, text, url: urlStr }).catch(function () {
         if (typeof fallbackCopyShareUrl === 'function') fallbackCopyShareUrl(urlStr);
@@ -1438,7 +1409,7 @@
   if (sharedMapValid) {
     map.setView([mlat, mlon], mzoom);
   }
-  /* Sin URL de mapa compartido: applyFilters ya ajustó el zoom a los puntos que cumplen criterios (o Chile si no hay coords). */
+  /* Sin URL de mapa compartido: applyFilters ya ajustó el zoom a los puntos que cumplen criterios (o la vista del país si no hay coords). */
 
   const sigParam = urlParams.get('signal');
   const skipSidebarFromNosb = urlParams.get('nosb') === '1';

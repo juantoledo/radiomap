@@ -200,11 +200,16 @@
     }
     if (shown(r.labels)) notes += root.formatStationLabelsHtml(r.labels);
 
+    // Sin countries.js (tests) o con un solo país: etiquetas de Chile y sin la fila País.
+    var geo = root.radiomapCountry;
+    var labels = geo ? geo.countryConfig(r.country) : { localityLabel: 'Comuna', regionLabel: 'Región' };
+    var countryItem = geo && r.country && geo.isMultiCountry() ? textItem('País', geo.countryName(r.country)) : '';
+
     var sections =
       section('digital', 'Digital', digitalHtml(r, context)) +
       listSection('place', 'Lugar',
-        textItem('Comuna', r.comuna) + textItem('Ubicación', r.ubicacion) +
-        textItem('Región', r.region) + textItem('Lat / Lon', coordsText(r))) +
+        textItem(labels.localityLabel, r.comuna) + textItem('Ubicación', r.ubicacion) +
+        textItem(labels.regionLabel, r.region) + countryItem + textItem('Lat / Lon', coordsText(r))) +
       listSection('gear', 'Equipo',
         textItem('Potencia', r.potencia, ' W') + textItem('Ganancia', r.ganancia, ' dBi')) +
       listSection('license', 'Licencia',

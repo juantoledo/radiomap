@@ -179,18 +179,25 @@
     return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
   }
 
-  var fmtChile = null;
-  try {
-    fmtChile = new Intl.DateTimeFormat('es-CL', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-  } catch (e) {
-    fmtChile = null;
-  }
+  var fmtLocal = null;
+  var localName = '';
 
-  /** Hora de Chile del minuto UTC `min` en el día de `ref` ('' si Intl no soporta la zona). */
-  function chileTime(min, ref) {
-    if (!fmtChile) return '';
+  /** Zona horaria de los horarios locales y su nombre («Chile»). Sin soporte de Intl queda sólo UTC. */
+  function setLocalZone(timeZone, name) {
+    localName = name;
+    try {
+      fmtLocal = new Intl.DateTimeFormat('es-CL', { timeZone: timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    } catch (e) {
+      fmtLocal = null;
+    }
+  }
+  setLocalZone('America/Santiago', 'Chile');
+
+  /** Hora local del minuto UTC `min` en el día de `ref` ('' si Intl no soporta la zona). */
+  function localTime(min, ref) {
+    if (!fmtLocal) return '';
     var d = new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), ref.getUTCDate(), 0, min % 1440));
-    return fmtChile.format(d);
+    return fmtLocal.format(d);
   }
 
   /** Horario de la emisión: «HH:MM–HH:MM UTC · HH:MM–HH:MM Chile» o «las 24 h». */
@@ -199,14 +206,14 @@
     var e = entry[E.END];
     if (s === 0 && e === 1440) return 'las 24 h';
     var utc = hhmm(s) + '–' + hhmm(e) + ' UTC';
-    var cl = chileTime(s, ref);
-    return cl ? utc + ' · ' + cl + '–' + chileTime(e, ref) + ' Chile' : utc;
+    var local = localTime(s, ref);
+    return local ? utc + ' · ' + local + '–' + localTime(e, ref) + ' ' + localName : utc;
   }
 
   /** Reloj: «HH:MM UTC · HH:MM Chile». */
   function clockLabel(ref) {
     var utc = hhmm(ref.getUTCHours() * 60 + ref.getUTCMinutes()) + ' UTC';
-    return fmtChile ? utc + ' · ' + fmtChile.format(ref) + ' Chile' : utc;
+    return fmtLocal ? utc + ' · ' + fmtLocal.format(ref) + ' ' + localName : utc;
   }
 
   /** Bandas de radiodifusión en onda corta (UIT), de menor a mayor frecuencia: [mínKHz, máxKHz, id]. */
@@ -275,6 +282,7 @@
     hhmm: hhmm,
     slotLabel: slotLabel,
     clockLabel: clockLabel,
+    setLocalZone: setLocalZone,
     foldText: foldText,
     matchesQuery: matchesQuery,
     isOnAir: isOnAir,
@@ -284,5 +292,9 @@
     groupBySite: groupBySite
   };
   root.radiomapShortwaveLive = api;
+  if (root.radiomapCountry) {
+    var cfg = root.radiomapCountry.countryConfig();
+    if (cfg.timeZone) setLocalZone(cfg.timeZone, cfg.name);
+  }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
