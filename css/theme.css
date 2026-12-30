@@ -63,6 +63,7 @@
   --text: #c8d8e8;
   --text-dim: #5a7a9a;
   --text-bright: #e8f4ff;
+  --brand-text: #fff;
   --accent: #00d4ff;
   --accent2: #ff6b35;
   --vhf: #29abe2;
@@ -116,6 +117,47 @@ body.page-list { min-height: 100vh; }
 /* Home indicator / bottom safe area (iPhone X+) — was fixed 36px */
 body { padding-bottom: max(36px, env(safe-area-inset-bottom, 0px)); }
 
+/* ── Pantalla de inicio (sólo mapa; la activa scripts/splash.js) ─────────────
+   Mismo diseño que images/og-map.jpg, siempre oscuro. El fondo es images/splash-map.webp. */
+.splash { display: none; }
+html.splash-on .splash {
+  position: fixed;
+  inset: 0;
+  z-index: 20000; /* sobre la ayuda y el tour */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 clamp(32px, 6vw, 112px);
+  color: #fff;
+  background:
+    linear-gradient(90deg, #0d1520 0%, rgba(13, 21, 32, 0.95) 34%, rgba(13, 21, 32, 0) 64%),
+    #0d1520 url("../images/splash-map.webp") 77% 50% / cover no-repeat;
+  transition: opacity 0.35s ease;
+  animation: splash-failsafe 0.35s 4s forwards;
+}
+html.splash-on.splash-out .splash { opacity: 0; pointer-events: none; }
+@keyframes splash-failsafe { to { opacity: 0; visibility: hidden; } }
+.splash__text { max-width: min(560px, 48vw); }
+.splash__mark { display: block; width: 92px; color: #00d4ff; }
+.splash__name { margin-top: 14px; font: 800 clamp(3.25rem, 6.4vw, 4.75rem)/1 var(--font-display); letter-spacing: -0.02em; }
+.splash__lead { margin-top: 20px; font-size: clamp(1.25rem, 2.9vw, 2.125rem); line-height: 1.32; color: #dbe7f5; text-wrap: balance; }
+.splash__url { margin-top: 28px; font: 400 clamp(1.25rem, 2.5vw, 1.75rem)/1 var(--font-freq); color: #00d4ff; }
+.splash__credit { position: absolute; right: 10px; bottom: max(8px, env(safe-area-inset-bottom, 0px)); font-size: 11px; color: #8fa6bd; }
+/* Vertical: el mapa llena la pantalla y el texto va abajo */
+@media (max-width: 768px) and (orientation: portrait) {
+  html.splash-on .splash {
+    justify-content: flex-end;
+    padding: 0 28px max(56px, env(safe-area-inset-bottom, 0px));
+    background:
+      linear-gradient(0deg, #0d1520 0%, rgba(13, 21, 32, 0.95) 38%, rgba(13, 21, 32, 0) 72%),
+      #0d1520 url("../images/splash-map.webp") 77% 50% / cover no-repeat;
+  }
+  .splash__text { max-width: 560px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.splash-on .splash { transition: none; animation-duration: 0.01s; }
+}
+
 /* ── Header (shared) ─────────────────────────────────────────────────────── */
 .header {
   background: var(--surface);
@@ -167,7 +209,12 @@ body.page-list .sticky-top {
   gap: 1px;
 }
 .header-signal-title {
-  line-height: 1.15;
+  font-family: var(--font-display);
+  font-size: 1.25em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--brand-text);
 }
 .header-signal-version {
   font-size: 0.62em;
@@ -3620,6 +3667,7 @@ html[data-theme="light"] {
   --text: #2d3748;
   --text-dim: #5a6a7a;
   --text-bright: #1a202c;
+  --brand-text: #0d1520;
   --accent: #0088cc;
   --accent2: #e55a2b;
   --green: #2d8a4e;
@@ -3749,7 +3797,7 @@ html[data-theme="light"] .rpt-table tbody tr { border-bottom-color: rgba(0,0,0,0
   }
   .header.header--app-bar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(24px, 1fr) auto auto;
     grid-template-areas: "brand nav tools";
     column-gap: 8px;
     row-gap: 0;
@@ -3762,6 +3810,19 @@ html[data-theme="light"] .rpt-table tbody tr { border-bottom-color: rgba(0,0,0,0
   .header.header--app-bar .header-signal {
     grid-area: brand;
     min-width: 0;
+    container-type: inline-size;
+  }
+  .header.header--app-bar .header-signal-mark svg { height: 24px; }
+  /* Sin espacio para «Radiomap» queda sólo el logo (el texto sigue siendo el nombre del enlace) */
+  @container (max-width: 122px) {
+    .header.header--app-bar .header-signal-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
   .header.header--app-bar .header-signal-version {
     display: none;
@@ -4365,7 +4426,8 @@ html[data-theme="light"] .rpt-table tbody tr { border-bottom-color: rgba(0,0,0,0
     padding-right: max(6px, env(safe-area-inset-right, 0px));
     gap: 3px;
   }
-  .header-signal { font-size: var(--fs-xxs); letter-spacing: 0.04em; gap: 5px; }
+  .header-signal { font-size: var(--fs-xs); letter-spacing: 0.04em; gap: 5px; }
+  .header.header--app-bar .header-view-switch__segment { padding: 4px 6px; }
   /* Selector de país dentro del menú ☰: fila completa, con el nombre */
   .header-menu .country-switch { display: flex; min-height: 44px; padding: 0 10px 0 12px; font-size: var(--fs-sm); }
   .header-menu .country-switch__name { display: inline; }
@@ -4476,6 +4538,14 @@ html[data-theme="light"] .rpt-table tbody tr { border-bottom-color: rgba(0,0,0,0
     gap: 11px;
   }
 }
+@media (max-width: 350px) {
+  .header.header--app-bar { column-gap: 4px; padding-left: 8px; padding-right: 8px; }
+  .header.header--app-bar .header-actions,
+  .header.header--app-bar .header-map-tools { gap: 2px; }
+  .header.header--app-bar .header-actions .header-action-link.btn-download,
+  .header.header--app-bar .menu-toggle { width: 32px; min-width: 32px; }
+  .header.header--app-bar .header-view-switch__segment { padding: 4px 3px; }
+}
 @media (max-width: 360px) {
   .header {
     padding-top: max(4px, env(safe-area-inset-top, 0px));
@@ -4484,7 +4554,8 @@ html[data-theme="light"] .rpt-table tbody tr { border-bottom-color: rgba(0,0,0,0
     padding-right: max(6px, env(safe-area-inset-right, 0px));
     gap: 3px;
   }
-  .header-signal { font-size: var(--fs-xxs); gap: 4px; }
+  .header-signal { font-size: var(--fs-xs); gap: 4px; }
+  .header.header--app-bar .header-view-switch__segment { padding: 4px 5px; }
   .header-view-switch__segment {
     padding: 4px 6px;
     font-size: var(--fs-xxs);

@@ -179,5 +179,8 @@ window.closeHelp = closeHelp;
     }
   });
 
-  window.addEventListener('load', scheduleHelpAutoOpen);
+  window.addEventListener('load', function () {
+    if (window.radiomapAfterSplash) window.radiomapAfterSplash(scheduleHelpAutoOpen);
+    else scheduleHelpAutoOpen();
+  });
 })();

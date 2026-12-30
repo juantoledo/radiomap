@@ -34,6 +34,7 @@ jobs:
           python scripts/csv-to-datajs.py
           node scripts/ci/test_search.js
           node scripts/ci/test_station_actions.js
+          node scripts/ci/test_splash.js
           python scripts/ci/test_icons.py
 
       - name: Build shortwave.js from EiBi
@@ -111,6 +112,7 @@ jobs:
           python scripts/csv-to-datajs.py
           node scripts/ci/test_search.js
           node scripts/ci/test_station_actions.js
+          node scripts/ci/test_splash.js
           python scripts/ci/test_icons.py
 
       - name: Build shortwave.js from EiBi

@@ -321,7 +321,12 @@
     startTour();
   };
 
-  window.addEventListener('load', function () {
+  function scheduleTour() {
     window.setTimeout(startIfNeeded, reducedMotion() ? 200 : 550);
+  }
+
+  window.addEventListener('load', function () {
+    if (window.radiomapAfterSplash) window.radiomapAfterSplash(scheduleTour);
+    else scheduleTour();
   });
 })();

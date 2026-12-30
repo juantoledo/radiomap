@@ -96,6 +96,7 @@ Built at deploy by `scripts/build-station-pages.py`, never committed.
 | `exporter/registry.js` | Auto-generated list of radio/software exporters; read by the download dialog |
 | `exporter/chirp/mapper.js` | Auto-generated CHIRP exporter; do not edit directly |
 | `help.js` | Help overlay, focus trap |
+| `splash.js` | Start screen of the map, once per visit; blocking in `<head>`; `radiomapAfterSplash(fn)` for anything that opens on load |
 | `theme.js` | Theme toggle / persistence |
 | `utils.js` | Shared helpers |
 | `csv-to-datajs.py` | CSV → `data/data.js` |
@@ -116,6 +117,7 @@ Built at deploy by `scripts/build-station-pages.py`, never committed.
 | Build / test frequency API | `python scripts/build-freq-api.py` (→ `api/v1/`) · `python scripts/ci/test_freq_api.py` |
 | Test search | `node scripts/ci/test_search.js` |
 | Test favorites, report email, permit badge | `node scripts/ci/test_station_actions.js` |
+| Test when the start screen shows | `node scripts/ci/test_splash.js` |
 | Icon list of the pages | `python scripts/ci/test_icons.py [--fix]` |
 | Build / test region and station pages | `python scripts/build-station-pages.py` · `python scripts/ci/test_station_pages.py` |
 | Build the published folder | `python scripts/ci/package-site.py` (→ `_site/`, run after `build-freq-api.py` and `build-station-pages.py`) |
