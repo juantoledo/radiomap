@@ -8,8 +8,11 @@ static ham-radio repeater map. Follow these steps exactly.
 Read `/tmp/sources-manifest.txt`. Each line has the form:
 
 ```
-<name>|<url>|<dump-path>
+<name>|<url>|<dump-path>|<country>
 ```
+
+`<country>` is the ISO 3166-1 alpha-2 code (e.g. `CL`) of every node that
+source lists.
 
 For each line, read the file at `<dump-path>`. This is a raw text dump of
 `<url>` (a third-party ham radio network site) rendered by a headless
@@ -32,18 +35,22 @@ full column contract, and skim existing `data/curated_stations.csv` rows for
 each source's network name (see step 3) to see current conventions for that
 network specifically.
 
-Column order (25 fields, exact):
-`signal,nombre,comuna,ubicacion,lat,lon,potencia,ganancia,banda,rx,tx,tono,region,otorga,vence,isEcholink,conference,isDMR,serviceType,color,slot,tg,website,notes,labels`
+Column order (26 fields, exact):
+`signal,nombre,comuna,ubicacion,lat,lon,potencia,ganancia,banda,rx,tx,tono,country,region,otorga,vence,isEcholink,conference,isDMR,serviceType,color,slot,tg,website,notes,labels`
 
 Key rules:
 - `signal` must not contain `/`.
-- `region` must be a valid Chilean region string as used elsewhere in the
-  CSV, or `GLOBAL` for national/international nets.
+- `country` is the source's `<country>` from the manifest. It is empty only when
+  `region` is `GLOBAL`.
+- `region` must be exactly one of the `regions[].name` strings listed for that
+  country in `data/countries.json`. Use `NACIONAL` for that country's nationwide
+  nets and mobile nodes. `GLOBAL` is only for international channels.
+- `signal` must not already exist under a different country.
 - `isEcholink` / `isDMR`: empty, `1`, `true`, or `yes` only.
 - `serviceType`: empty, or exactly one of `atc`, `fire`, `ambulance`, `sea`.
 - `color`, `slot`, `tg`, `labels`: multiple values separated by **spaces**
   only (no commas, no "y").
-- Every row must have exactly 25 comma-separated fields — double check this
+- Every row must have exactly 26 comma-separated fields — double check this
   before writing. A missing comma silently shifts every field after it.
 
 ## 3. Scope the diff, per source

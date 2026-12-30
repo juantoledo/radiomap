@@ -3,3 +3,8 @@ node_modules/
 .claude/settings.local.json
 __pycache__/
 api/
+repetidoras/
+estacion/
+sitemap.xml
+_site/
+external_raw_sources/

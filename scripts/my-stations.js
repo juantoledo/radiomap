@@ -117,7 +117,7 @@
       NODES.push(Object.assign(
         { isAir: s.serviceType === 'atc', hasPropagation: false, propagationPgw: '', propagationDcf: '' },
         s,
-        { _isUser: true }
+        { _isUser: true, country: radiomapCountry.normalizeStationCountry(s.country, s.region) }
       ));
     });
   }
@@ -194,6 +194,7 @@
       var validSvc = ['atc', 'fire', 'ambulance', 'sea', 'broadcast'];
       var serviceType = validSvc.indexOf(svcRaw) >= 0 ? svcRaw : '';
 
+      var region = get('region') || get('región') || '';
       newStations.push({
         signal: sig,
         nombre: get('nombre') || get('club/titular') || '',
@@ -206,7 +207,8 @@
         tono: get('tono') || '',
         potencia: get('potencia') || get('pot. w') || '',
         ganancia: get('ganancia') || get('gan. dbi') || '',
-        region: get('region') || get('región') || '',
+        country: radiomapCountry.normalizeStationCountry(get('country') || get('país') || get('pais'), region),
+        region: region,
         otorga: get('otorga') || '',
         vence: get('vence') || '',
         isEcholink: parseBool(get('isecholink') || get('echolink')),
@@ -340,6 +342,7 @@
 
     var form = document.getElementById('ms-station-form');
     if (form) form.reset();
+    syncCountryField(radiomapCountry.isAllCountries() ? '' : radiomapCountry.getActiveCountry());
     clearFormError();
 
     if (editSignal) {
@@ -395,6 +398,7 @@
     set('ms-f-ganancia', s.ganancia);
     set('ms-f-lat', s.lat != null ? s.lat : '');
     set('ms-f-lon', s.lon != null ? s.lon : '');
+    syncCountryField(s.country);
     set('ms-f-region', s.region);
     set('ms-f-comuna', s.comuna);
     set('ms-f-ubicacion', s.ubicacion);
@@ -439,6 +443,7 @@
     var lon = lonStr ? parseFloat(lonStr) : null;
     var validSvc = ['atc', 'fire', 'ambulance', 'sea', 'broadcast'];
     var svcRaw = val('ms-f-svc');
+    var region = val('ms-f-region');
     return {
       signal:      val('ms-f-signal'),
       nombre:      val('ms-f-nombre'),
@@ -450,7 +455,8 @@
       ganancia:    val('ms-f-ganancia'),
       lat:         lat,
       lon:         lon,
-      region:      val('ms-f-region'),
+      country:     radiomapCountry.normalizeStationCountry(val('ms-f-country'), region),
+      region:      region,
       comuna:      val('ms-f-comuna'),
       ubicacion:   val('ms-f-ubicacion'),
       isEcholink:  val('ms-f-echolink'),
@@ -492,11 +498,20 @@
 
   // ── Modal HTML ─────────────────────────────────────────────────────────────
 
-  function buildRegionOptions() {
-    var keys = typeof REGION_COLORS !== 'undefined' && REGION_COLORS ? Object.keys(REGION_COLORS) : [];
-    var sorted = typeof window.sortRegionKeysChile === 'function' ? window.sortRegionKeysChile(keys) : keys;
-    return '<option value="">—</option>' +
-      sorted.map(function (r) { return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join('');
+  /** Países registrados, tengan o no estaciones: una estación propia puede ser la primera de su país. */
+  function countryCodes() {
+    return typeof COUNTRIES !== 'undefined' ? Object.keys(COUNTRIES) : [];
+  }
+
+  /** Elige el país en el formulario y rehace las regiones y etiquetas que dependen de él. */
+  function syncCountryField(country) {
+    var code = radiomapCountry.normalizeStationCountry(country, '');
+    var cfg = radiomapCountry.countryConfig(code);
+    document.getElementById('ms-f-country').value = code;
+    document.getElementById('ms-l-region').textContent = cfg.regionLabel;
+    document.getElementById('ms-l-comuna').textContent = cfg.localityLabel;
+    document.getElementById('ms-f-region').innerHTML = '<option value="">—</option>' +
+      radiomapCountry.regionKeys(code).map(function (r) { return '<option value="' + esc(r) + '">' + esc(r) + '</option>'; }).join('');
   }
 
   var _injected = false;
@@ -593,13 +608,19 @@
                     '<input type="text" id="ms-f-lon" class="ms-form-input ms-form-input--mono" placeholder="-70.67">' +
                   '</div>' +
                 '</div>' +
+                '<div class="ms-form-field"' + (countryCodes().length > 1 ? '' : ' hidden') + '>' +
+                  '<label class="ms-form-label" for="ms-f-country">País</label>' +
+                  '<select id="ms-f-country" class="ms-form-select">' + countryCodes().map(function (c) {
+                    return '<option value="' + esc(c) + '">' + esc(radiomapCountry.countryName(c)) + '</option>';
+                  }).join('') + '</select>' +
+                '</div>' +
                 '<div class="ms-form-field">' +
-                  '<label class="ms-form-label" for="ms-f-region">Región</label>' +
-                  '<select id="ms-f-region" class="ms-form-select">' + buildRegionOptions() + '</select>' +
+                  '<label class="ms-form-label" for="ms-f-region" id="ms-l-region">Región</label>' +
+                  '<select id="ms-f-region" class="ms-form-select"></select>' +
                 '</div>' +
                 '<div class="ms-form-row">' +
                   '<div class="ms-form-field">' +
-                    '<label class="ms-form-label" for="ms-f-comuna">Comuna</label>' +
+                    '<label class="ms-form-label" for="ms-f-comuna" id="ms-l-comuna">Comuna</label>' +
                     '<input type="text" id="ms-f-comuna" class="ms-form-input">' +
                   '</div>' +
                   '<div class="ms-form-field">' +
@@ -707,6 +728,9 @@
 
     var dmrCheck = document.getElementById('ms-f-dmr');
     if (dmrCheck) dmrCheck.addEventListener('change', toggleDmrFields);
+
+    var countrySel = document.getElementById('ms-f-country');
+    if (countrySel) countrySel.addEventListener('change', function () { syncCountryField(countrySel.value); });
 
     document.getElementById('ms-form-cancel').addEventListener('click', closeForm);
 

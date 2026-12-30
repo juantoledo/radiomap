@@ -4,7 +4,7 @@
  * marker tooltips, nearby nodes, «Mis estaciones» and the route planner.
  * Requires (at call time): utils.js (escapeHtml), station-display.js (hasStationFieldValue,
  * formatStationLabelsHtml), station-service-icons.js (getStationServiceType, stationServiceBadgeHtml),
- * dmr-ui.js (buildDmrDetailHtml).
+ * dmr-ui.js (buildDmrDetailHtml); optional: favorites.js, station-report.js (action buttons).
  * Tests: node scripts/ci/test_station_rf.js
  */
 (function (root) {
@@ -152,6 +152,11 @@
     else if (r.isDMR && text(r.banda).indexOf('DMR') < 0) html += '<span class="badge-dmr">DMR</span>';
     // Radiodifusión y ATC ya se leen en la banda («FM», «VHF/AM (ATC)»).
     if (service && service !== 'broadcast' && service !== 'atc') html += root.stationServiceBadgeHtml(r);
+    var permit = root.permitStatus(r.vence);
+    if (permit) {
+      html += '<span class="badge-permit badge-permit--' + permit + '" title="Fecha del registro: ' + esc(r.vence) + '. Pudo renovarse.">' +
+        (permit === 'expired' ? 'Permiso figura vencido' : 'Permiso vence pronto') + '</span>';
+    }
     if (r._isUser) html += '<span class="badge-user-station">★ Agregada por mí</span>';
     if (opts && opts.distKm != null) html += '<span class="badge-dist">~' + esc(opts.distKm) + ' km</span>';
     return html;
@@ -188,6 +193,29 @@
     return r.lat.toFixed(5) + ', ' + r.lon.toFixed(5);
   }
 
+  /** Carpeta de la ficha estática; igual a `slugify` en build-station-pages.py. */
+  function stationPageSlug(signal) {
+    return String(signal || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  /** Ficha indexable (sólo radioaficionados de Chile; se genera en deploy con build-station-pages.py) o ''. */
+  function stationPageUrl(r) {
+    if (r._isUser || r.country !== 'CL' || text(r.serviceType)) return '';
+    return 'estacion/' + stationPageSlug(r.signal) + '/';
+  }
+
+  function actionsHtml(r) {
+    if (r._isUser) return '';
+    var page = stationPageUrl(r);
+    var favorites = root.radiomapFavorites;
+    var report = root.radiomapStationReport;
+    var buttons = (favorites ? favorites.buttonHtml(r.signal) : '') +
+      (page ? '<a class="sd-action" href="' + page + '"><span class="material-symbols-outlined" aria-hidden="true">info</span> Ficha</a>' : '') +
+      (report ? report.linkHtml(r) : '');
+    return buttons ? '<div class="sd-footer"><div class="sd-actions">' + buttons + '</div>' + (report ? report.hintHtml(r) : '') + '</div>' : '';
+  }
+
   /**
    * Cuerpo del detalle: baldosas RF + secciones. Lo vacío no se dibuja.
    * @param {object} r node
@@ -200,18 +228,23 @@
     }
     if (shown(r.labels)) notes += root.formatStationLabelsHtml(r.labels);
 
+    // Sin countries.js (tests) o con un solo país: etiquetas de Chile y sin la fila País.
+    var geo = root.radiomapCountry;
+    var labels = geo ? geo.countryConfig(r.country) : { localityLabel: 'Comuna', regionLabel: 'Región' };
+    var countryItem = geo && r.country && geo.isMultiCountry() ? textItem('País', geo.countryName(r.country)) : '';
+
     var sections =
       section('digital', 'Digital', digitalHtml(r, context)) +
       listSection('place', 'Lugar',
-        textItem('Comuna', r.comuna) + textItem('Ubicación', r.ubicacion) +
-        textItem('Región', r.region) + textItem('Lat / Lon', coordsText(r))) +
+        textItem(labels.localityLabel, r.comuna) + textItem('Ubicación', r.ubicacion) +
+        textItem(labels.regionLabel, r.region) + countryItem + textItem('Lat / Lon', coordsText(r))) +
       listSection('gear', 'Equipo',
         textItem('Potencia', r.potencia, ' W') + textItem('Ganancia', r.ganancia, ' dBi')) +
       listSection('license', 'Licencia',
         textItem('Otorga', r.otorga) + textItem('Vence', r.vence)) +
       section('notes', shown(r.notes) ? 'Notas' : 'Etiquetas', notes);
 
-    return buildStationRfHtml(r) + (sections ? '<div class="sd-sections">' + sections + '</div>' : '');
+    return buildStationRfHtml(r) + (sections ? '<div class="sd-sections">' + sections + '</div>' : '') + actionsHtml(r);
   }
 
   var api = {
@@ -221,7 +254,9 @@
     buildStationRfHtml: buildStationRfHtml,
     buildStationRfInlineHtml: buildStationRfInlineHtml,
     buildStationBadgesHtml: buildStationBadgesHtml,
-    buildStationDetailHtml: buildStationDetailHtml
+    buildStationDetailHtml: buildStationDetailHtml,
+    stationPageSlug: stationPageSlug,
+    stationPageUrl: stationPageUrl
   };
   Object.keys(api).forEach(function (name) { root[name] = api[name]; });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

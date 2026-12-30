@@ -105,6 +105,13 @@ check('upcomingEntries: cruza medianoche', function () {
   assert.deepStrictEqual(got, [[11700, 30]]);
 });
 
+check('hora local: Chile por defecto, otra zona con setLocalZone', function () {
+  var ref = new Date('2026-06-15T12:30:00Z');
+  assert.strictEqual(live.clockLabel(ref), '12:30 UTC · 08:30 Chile');
+  live.setLocalZone('America/Argentina/Buenos_Aires', 'Argentina');
+  assert.strictEqual(live.clockLabel(ref), '12:30 UTC · 09:30 Argentina');
+  live.setLocalZone('America/Santiago', 'Chile');
+});
 check('hhmm / bandLabel / bandRange', function () {
   assert.strictEqual(live.hhmm(0), '00:00');
   assert.strictEqual(live.hhmm(1290), '21:30');

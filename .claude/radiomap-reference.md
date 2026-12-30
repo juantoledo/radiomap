@@ -8,7 +8,7 @@ Companion to [`CLAUDE.md`](../CLAUDE.md). URL/query details, globals, script rol
 |--------|------|
 | `VERSION` | String; CI bumps on push to `main`; HTML uses `__VERSION__` for cache bust |
 | `NODES` | Array of station objects consumed by map, list, export, share |
-| `REGION_COLORS` | Map region name → hex color for map UI |
+| `COUNTRIES` | `data/countries.json` inlined: ISO code → `name`, labels, `timeZone`, `view`, `bounds`, ordered `regions` (`{name, color}`). Read it through `radiomapCountry` (`countries.js`), not directly |
 
 Node objects follow CSV-derived fields (see `data/README.md`); the generator may add normalized booleans or extra keys — inspect `csv-to-datajs.py` / sample `NODES[0]` when in doubt.
 
@@ -20,7 +20,7 @@ Node objects follow CSV-derived fields (see `data/README.md`); the generator may
 
 ## CSV column order (one line)
 
-`signal`, `nombre`, `comuna`, `ubicacion`, `lat`, `lon`, `potencia`, `ganancia`, `banda`, `rx`, `tx`, `tono`, `region`, `otorga`, `vence`, `isEcholink`, `conference`, `isDMR`, `serviceType`, `color`, `slot`, `tg`, `website`, `notes`, `labels`
+`signal`, `nombre`, `comuna`, `ubicacion`, `lat`, `lon`, `potencia`, `ganancia`, `banda`, `rx`, `tx`, `tono`, `country`, `region`, `otorga`, `vence`, `isEcholink`, `conference`, `isDMR`, `serviceType`, `color`, `slot`, `tg`, `website`, `notes`, `labels`
 
 (Confirm against `data/README.md` if the pipeline adds columns.)
 
@@ -32,12 +32,13 @@ Implemented in [`scripts/share-view.js`](../scripts/share-view.js) (build) and [
 |-------|--------|
 | `search` | Free-text search |
 | `banda` | Repeatable or comma-separated → band filters |
-| `region` | Repeatable or comma-separated → region filters |
+| `country` | Active country (`CL`, …) or `all`. Always written by share links; alone, it does not reset filters. Missing: country of `signal`, else `CL` if any other share param is present, else session / saved choice. Resolved in `countries.js` (`resolveCountry`) |
+| `region` | Repeatable or comma-separated → region filters (of the active country). Without `country`, `GLOBAL` also selects `NACIONAL` (older links) |
 | `type` | Repeatable or comma-separated; filter types (e.g. echolink, dmr, radioclub) |
 | `conference` | Repeatable or comma-separated |
 | `echolink` | Legacy: `only` / `no` maps to type filters if `type` absent |
 | `echolinkConference` | Legacy single conference if `conference` absent |
-| `near` | `lat,lon` (decimal) for "cerca de mí" anchor |
+| `near` | `lat,lon` (decimal) for "cerca de mí" anchor. Shared links round it to 2 decimals (~1 km) for privacy |
 | `nearRadius` | Radius km when distance semantics apply (near, signal anchor, etc.) |
 | `signal` | Reference station for distance filter / map focus |
 | `mlat`, `mlon`, `zoom` | Map center and zoom (map page) |
@@ -61,6 +62,17 @@ Generated at deploy by `scripts/build-freq-api.py`, never committed. Contract (s
 | `api/v1/index.json` | `version`, `generated`, `units` (`kHz`), `shortwaveSeason`, `counts`, `freqs` (sorted int kHz) |
 | `api/v1/freq/{kHz}.json` | `kHz`, `version`, `stations` (NODES matched on rx or tx, whitelist `STATION_FIELDS`), `shortwave` (expanded EiBi entries) |
 
+## Generated pages
+
+| Path | Content |
+|------|---------|
+| `/repetidoras/` | Chile overview: all regions with counts |
+| `/repetidoras/{region}/` | Region table (`redes-nacionales` for `NACIONAL`) |
+| `/estacion/{slug}/` | One page per `signal`; rows with the same slug share it |
+| `/sitemap.xml` | Fixed + generated pages; `lastmod` from `git blame` of the CSV (omitted in shallow clones) |
+
+Built at deploy by `scripts/build-station-pages.py`, never committed.
+
 ## Propagation docs
 
 - **User-facing:** [`propagacion.html`](../propagacion.html) (deployed as `/propagacion.html`). **Contributors:** [`data/propagation/README.md`](../data/propagation/README.md) (Signal-Server, SRTM/OpenTopography citation pointer, experimental note).
@@ -74,7 +86,11 @@ Generated at deploy by `scripts/build-freq-api.py`, never committed. Contract (s
 | `dmr-ui.js` | DMR chips / blocks in shared UI |
 | `station-display.js` | Field visibility / empty helpers |
 | `station-detail-ui.js` | Shared station detail (map sidebar + list dialog): RX/TX/tone tiles (`stationRfModel`, `buildStationRfHtml`), compact RF line (`buildStationRfInlineHtml`), badges and sections; AM in kHz |
+| `countries.js` | `window.radiomapCountry`: active country, scope (`isInCountryScope`), regions and colours, labels, bounds, header selector |
 | `location-filter.js` | Near me, filters, URL/session restore |
+| `favorites.js` | `window.radiomapFavorites`: favorite stations by `signal` in `localStorage` (`radiomap-favorites`), button and cross-tab sync; the «Solo favoritas» filter is in `location-filter.js` |
+| `station-report.js` | `window.radiomapStationReport`: prefilled «Reportar un error» email and «Copiar datos» |
+| `search-match.js` | Pure text matching for `#search` (accents, decimal comma, word order); used by `location-filter.js` |
 | `share-view.js` | Build share URLs, copy/share handlers |
 | `export-csv.js` | Generic CSV download (Spanish headers, all fields) |
 | `exporter/registry.js` | Auto-generated list of radio/software exporters; read by the download dialog |
@@ -98,5 +114,10 @@ Generated at deploy by `scripts/build-freq-api.py`, never committed. Contract (s
 | Regenerate `data.js` + `shortwave.js` | `./scripts/sync-data.sh` |
 | Test EiBi mapper | `python scripts/ci/test_eibi_mapper.py` |
 | Build / test frequency API | `python scripts/build-freq-api.py` (→ `api/v1/`) · `python scripts/ci/test_freq_api.py` |
+| Test search | `node scripts/ci/test_search.js` |
+| Test favorites, report email, permit badge | `node scripts/ci/test_station_actions.js` |
+| Icon list of the pages | `python scripts/ci/test_icons.py [--fix]` |
+| Build / test region and station pages | `python scripts/build-station-pages.py` · `python scripts/ci/test_station_pages.py` |
+| Build the published folder | `python scripts/ci/package-site.py` (→ `_site/`, run after `build-freq-api.py` and `build-station-pages.py`) |
 | Local HTTP server | `./scripts/serve.sh [PORT]` (default `8080`) |
 | Regenerate exporters | `python scripts/generate-exporter-mapper.py` — rewrites `exporter/*/mapper.js` and `exporter/registry.js` from each format's `reference.csv`; see [`scripts/exporter/README.md`](../scripts/exporter/README.md) for how to add a new format |

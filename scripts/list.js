@@ -1,6 +1,6 @@
 /**
  * List view — table by region, filters, share
- * Requires: conference-colors.js (buildConferenceColorMap), utils.js (escapeHtml, escapeAttr), data/data.js (NODES, REGION_COLORS, VERSION), location-filter.js (getFilteredNodes), share-view.js (buildShareViewURL), export-csv.js, theme.js, help.js, station-display.js (hasStationFieldValue), station-detail-ui.js (buildStationDetailHtml, buildStationBadgesHtml, bandaClass, stationFreqUnit), station-service-icons.js, global-groups.js (GLOBAL_GROUPS, classifyGlobalStation — shared with map.js)
+ * Requires: conference-colors.js (buildConferenceColorMap), utils.js (escapeHtml, escapeAttr), data/data.js (NODES, COUNTRIES, VERSION), countries.js (radiomapCountry), location-filter.js (getFilteredNodes), share-view.js (buildShareViewURL), export-csv.js, theme.js, help.js, station-display.js (hasStationFieldValue), station-detail-ui.js (buildStationDetailHtml, buildStationBadgesHtml, bandaClass, stationFreqUnit), station-service-icons.js, global-groups.js (GLOBAL_GROUPS, classifyGlobalStation — shared with map.js)
  */
 (function() {
   if (typeof NODES === 'undefined' || !NODES.length) return;
@@ -16,39 +16,7 @@
     var _av = document.getElementById('app-version');
     if (_av) _av.textContent = VERSION;
   }
-  const filterRegion = document.getElementById('filter-region');
-  const regionNames = sortRegionKeysChile(Object.keys(REGION_COLORS || {}).filter(Boolean));
-  if (filterRegion) {
-    regionNames.forEach(reg => {
-      const label = document.createElement('label');
-      label.className = 'filter-checkbox-row';
-      const inp = document.createElement('input');
-      inp.type = 'checkbox';
-      inp.setAttribute('data-filter-value', reg);
-      label.appendChild(inp);
-      label.appendChild(document.createTextNode(' ' + reg));
-      filterRegion.appendChild(label);
-    });
-  }
-  const filterConf = document.getElementById('filter-conference');
-  if (filterConf) {
-    var confColorMap = typeof buildConferenceColorMap === 'function' ? buildConferenceColorMap(NODES) : { sortedNames: [], colors: {} };
-    confColorMap.sortedNames.forEach(function (c) {
-      const label = document.createElement('label');
-      label.className = 'filter-checkbox-row';
-      const inp = document.createElement('input');
-      inp.type = 'checkbox';
-      inp.setAttribute('data-filter-value', c);
-      const swatch = document.createElement('span');
-      swatch.className = 'filter-conference-swatch';
-      swatch.setAttribute('aria-hidden', 'true');
-      swatch.style.background = confColorMap.colors[c] || '#888888';
-      label.appendChild(inp);
-      label.appendChild(swatch);
-      label.appendChild(document.createTextNode(' ' + c));
-      filterConf.appendChild(label);
-    });
-  }
+  populateScopedFilterOptions();
   if (typeof loadFilterState === 'function') loadFilterState();
   if (typeof syncFilterTypeOptionsAvailability === 'function') syncFilterTypeOptionsAvailability();
 
@@ -268,42 +236,43 @@
   }
 
   /**
-   * Same grouping and row order as the list table: by region, optional region order by min distance,
-   * then optional column sort within each region.
-   * @returns {Array<{ region: string, rows: Array }>}
+   * Same grouping and row order as the list table: by country and region in administrative order (GLOBAL
+   * first, unknown regions last), regions by min distance when there is a reference point, then optional
+   * column sort within each region. A single country yields one block of regions; «todos» yields one per country.
+   * @returns {Array<{ country: string, region: string, rows: Array }>}
    */
   function buildListRegionGroups(filtered) {
-    const distAnchor = typeof getDistanceFilterAnchor === 'function' ? getDistanceFilterAnchor() : null;
-    const byRegion = {};
-    regionNames.forEach(reg => { byRegion[reg] = []; });
+    const byKey = new Map();
     filtered.forEach(r => {
-      const reg = r.region || '';
-      if (!Object.prototype.hasOwnProperty.call(byRegion, reg)) byRegion[reg] = [];
-      byRegion[reg].push(r);
+      const country = r.country || '';
+      const region = r.region || '';
+      const key = country + '|' + region;
+      if (!byKey.has(key)) {
+        const at = radiomapCountry.regionKeys(country || undefined).indexOf(region);
+        byKey.set(key, { country, region, rows: [], known: at >= 0 || region === 'GLOBAL', rank: at });
+      }
+      byKey.get(key).rows.push(r);
     });
 
-    const knownToShow = regionNames.filter(reg => byRegion[reg] && byRegion[reg].length > 0);
-    const unknownToShow = Object.keys(byRegion).filter(reg => !regionNames.includes(reg) && byRegion[reg].length > 0);
+    const distAnchor = typeof getDistanceFilterAnchor === 'function' ? getDistanceFilterAnchor() : null;
+    const minDist = rows => Math.min(...rows.map(r => r._dist ?? 9999));
+    const countryOrder = [''].concat(radiomapCountry.countriesInScope());
+    const countryDist = {};
+    byKey.forEach(g => {
+      g.dist = distAnchor ? minDist(g.rows) : 0;
+      countryDist[g.country] = Math.min(countryDist[g.country] ?? Infinity, g.dist);
+    });
+    const groups = [...byKey.values()].sort((a, b) =>
+      countryDist[a.country] - countryDist[b.country] ||
+      countryOrder.indexOf(a.country) - countryOrder.indexOf(b.country) ||
+      (a.known ? 0 : 1) - (b.known ? 0 : 1) ||
+      (a.known ? a.dist - b.dist || a.rank - b.rank : 0));
 
-    let regionsToShow = knownToShow;
-    if (distAnchor && regionsToShow.length > 1) {
-      regionsToShow.sort((a, b) => {
-        const minA = Math.min(...byRegion[a].map(r => r._dist ?? 9999));
-        const minB = Math.min(...byRegion[b].map(r => r._dist ?? 9999));
-        return minA - minB;
-      });
+    if (sortCol && SORT_COMPARATORS[sortCol]) {
+      const cmp = SORT_COMPARATORS[sortCol];
+      groups.forEach(g => { g.rows = g.rows.slice().sort((a, b) => sortDir === 'asc' ? cmp(a, b) : cmp(b, a)); });
     }
-
-    const makeGroup = reg => {
-      let rows = byRegion[reg];
-      if (!rows || !rows.length) return null;
-      if (sortCol && SORT_COMPARATORS[sortCol]) {
-        const cmp = SORT_COMPARATORS[sortCol];
-        rows = rows.slice().sort((a, b) => sortDir === 'asc' ? cmp(a, b) : cmp(b, a));
-      }
-      return { region: reg, rows };
-    };
-    return [...regionsToShow.map(makeGroup), ...unknownToShow.map(makeGroup)].filter(Boolean);
+    return groups;
   }
 
   function updateStationDetailNav() {
@@ -360,23 +329,48 @@
     return escapeHtml(String(v)) + (unit === 'MHz' ? '' : ' <span class="cell-freq-unit">' + unit + '</span>');
   }
 
-  /** GLOBAL zone (HF nets, CB channels, international nets): grouped/collapsible instead of the standard region table, mirroring scripts/map.js's Global panel. */
-  function buildGlobalZoneHtml(rows) {
-    var c = typeof getFilterCriteria === 'function' ? getFilterCriteria() : { q: '', bandas: [], types: [], conferences: [] };
-    var isFiltering = !!c.q || (c.bandas && c.bandas.length) || (c.types && c.types.length) || (c.conferences && c.conferences.length);
-    var sorted = rows.slice().sort(function (a, b) {
+  function sortBySignal(rows) {
+    return rows.slice().sort(function (a, b) {
       return String(a.signal || '').localeCompare(String(b.signal || ''), 'es', { sensitivity: 'base' });
     });
-    var byGroup = {};
-    sorted.forEach(function (r) {
-      var g = classifyGlobalStation(r);
-      (byGroup[g.key] = byGroup[g.key] || []).push(r);
-    });
+  }
+
+  /** Tabla de redes y canales (con notas: modo, uso) en vez de la tabla de región. */
+  function buildNetsTableHtml(rows) {
     function cell(cls, label, v) {
       var text = fieldShown(v) ? escapeHtml(String(v)) : '';
       var titleAttr = text ? ' title="' + text + '"' : '';
       return '<td class="' + cls + cellEmptyClass(v) + '" data-label="' + label + '"' + titleAttr + '>' + text + '</td>';
     }
+    var html = '<div class="global-panel-table-wrap"><table class="rpt-table"><thead><tr>' +
+      '<th class="col-signal">Señal</th><th class="col-club">Red / Club</th><th class="col-banda">Banda</th>' +
+      '<th class="col-rx">RX (MHz)</th><th class="col-tx">TX (MHz)</th><th class="col-tono">Tono</th><th class="col-notes">Notas</th>' +
+      '</tr></thead><tbody>';
+    rows.forEach(function (r) {
+      var sigAttr = (r.signal || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+      var shareBtn = '<span class="cell-signal-share"><button type="button" class="share-btn" data-signal="' + sigAttr + '" aria-label="Compartir ' + sigAttr + '" title="Compartir detalles"><span class="material-symbols-outlined" aria-hidden="true">share</span></button></span>';
+      html += '<tr class="rpt-row" tabindex="0" data-signal="' + sigAttr + '" data-node-idx="' + r._idx + '"' + svcDataAttr(r) + '>' +
+        '<td class="cell-signal" data-label="Señal"><span class="cell-signal-left"><span class="cell-signal-main">' + escapeHtml(r.signal || '—') + '</span></span>' + shareBtn + '</td>' +
+        cell('cell-club', 'Red / Club', r.nombre) +
+        cell('cell-banda', 'Banda', r.banda) +
+        cell('cell-freq freq-rx', 'RX (MHz)', r.rx) +
+        cell('cell-freq freq-tx', 'TX (MHz)', r.tx) +
+        cell('cell-tone', 'Tono', r.tono) +
+        cell('cell-notes', 'Notas', r.notes) +
+        '</tr>';
+    });
+    return html + '</tbody></table></div>';
+  }
+
+  /** GLOBAL zone (CB, FRS, international channels): grouped/collapsible instead of the standard region table, mirroring scripts/map.js's Global panel. */
+  function buildGlobalZoneHtml(rows) {
+    var c = typeof getFilterCriteria === 'function' ? getFilterCriteria() : { q: '', bandas: [], types: [], conferences: [] };
+    var isFiltering = !!c.q || (c.bandas && c.bandas.length) || (c.types && c.types.length) || (c.conferences && c.conferences.length);
+    var byGroup = {};
+    sortBySignal(rows).forEach(function (r) {
+      var g = classifyGlobalStation(r);
+      (byGroup[g.key] = byGroup[g.key] || []).push(r);
+    });
     var html = '';
     GLOBAL_GROUPS.forEach(function (g) {
       var groupRows = byGroup[g.key];
@@ -385,24 +379,7 @@
       html += '<details class="global-group global-subgroup" data-group-key="' + g.key + '"' + openAttr + '>' +
         '<summary class="global-group__summary"><span class="global-group__title">' + escapeHtml(g.title) + '</span>' +
         '<span class="global-group__count">' + groupRows.length + '</span></summary>' +
-        '<div class="global-panel-table-wrap"><table class="rpt-table"><thead><tr>' +
-        '<th class="col-signal">Señal</th><th class="col-club">Red / Club</th><th class="col-banda">Banda</th>' +
-        '<th class="col-rx">RX (MHz)</th><th class="col-tx">TX (MHz)</th><th class="col-tono">Tono</th><th class="col-notes">Notas</th>' +
-        '</tr></thead><tbody>';
-      groupRows.forEach(function (r) {
-        var sigAttr = (r.signal || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-        var shareBtn = '<span class="cell-signal-share"><button type="button" class="share-btn" data-signal="' + sigAttr + '" aria-label="Compartir ' + sigAttr + '" title="Compartir detalles"><span class="material-symbols-outlined" aria-hidden="true">share</span></button></span>';
-        html += '<tr class="rpt-row" tabindex="0" data-signal="' + sigAttr + '" data-node-idx="' + r._idx + '"' + svcDataAttr(r) + '>' +
-          '<td class="cell-signal" data-label="Señal"><span class="cell-signal-left"><span class="cell-signal-main">' + escapeHtml(r.signal || '—') + '</span></span>' + shareBtn + '</td>' +
-          cell('cell-club', 'Red / Club', r.nombre) +
-          cell('cell-banda', 'Banda', r.banda) +
-          cell('cell-freq freq-rx', 'RX (MHz)', r.rx) +
-          cell('cell-freq freq-tx', 'TX (MHz)', r.tx) +
-          cell('cell-tone', 'Tono', r.tono) +
-          cell('cell-notes', 'Notas', r.notes) +
-          '</tr>';
-      });
-      html += '</tbody></table></div></details>';
+        buildNetsTableHtml(groupRows) + '</details>';
     });
     return html;
   }
@@ -411,8 +388,8 @@
     if (typeof syncNearRadiusControl === 'function') syncNearRadiusControl();
     const main = document.getElementById('main-content');
     document.getElementById('shown-count').textContent = filtered.length;
-    document.getElementById('total-count').textContent = NODES.length;
-    document.getElementById('regions-count').textContent = filtered.length ? new Set(filtered.map(r => r.region || '')).size : 0;
+    document.getElementById('total-count').textContent = radiomapCountry.countStationsInScope();
+    document.getElementById('regions-count').textContent = radiomapCountry.countRegions(filtered);
     document.getElementById('clubs-count').textContent = filtered.length ? new Set(filtered.map(r => r.nombre).filter(Boolean)).size : 0;
     document.getElementById('filter-nearme').textContent =
       typeof formatNearMeFilterSuffix === 'function' ? formatNearMeFilterSuffix() : (getNearMeLocation() ? ' · cerca de mí' : '');
@@ -445,24 +422,43 @@
     }
 
     /** Region header as a <details> summary (badge + count), reused for every zone so the whole list is collapsible, same as the map's Global panel. */
-    function buildZoneSummaryHtml(reg, count) {
+    function buildZoneSummaryHtml(grp) {
+      const reg = grp.region;
+      const count = grp.rows.length;
       if (!reg) return '';
-      return `<summary class="global-group__summary"><span class="zone-badge" style="border-color: ${REGION_COLORS[reg]||'#5e35b1'}; color: ${REGION_COLORS[reg]||'#5e35b1'}">${reg}</span><span class="zone-count"><span>${count}</span> estaci${count !== 1 ? 'ones' : 'ón'}</span></summary>`;
+      const color = radiomapCountry.regionColor(grp);
+      return `<summary class="global-group__summary"><span class="zone-badge" style="border-color: ${color}; color: ${color}">${escapeHtml(reg)}</span><span class="zone-count"><span>${count}</span> estaci${count !== 1 ? 'ones' : 'ón'}</span></summary>`;
     }
 
     const regionFilterCriteria = typeof getFilterCriteria === 'function' ? getFilterCriteria() : { q: '', bandas: [], types: [], conferences: [] };
     const regionIsFiltering = !!regionFilterCriteria.q || (regionFilterCriteria.bandas && regionFilterCriteria.bandas.length) || (regionFilterCriteria.types && regionFilterCriteria.types.length) || (regionFilterCriteria.conferences && regionFilterCriteria.conferences.length);
 
+    /** Con todos los países, cada bloque de regiones lleva el nombre de su país. */
+    const showCountryHeads = radiomapCountry.isAllCountries();
+    let headCountry = null;
+
     let html = '';
     regionGroups.forEach(function (grp) {
+      if (showCountryHeads && grp.country !== headCountry) {
+        headCountry = grp.country;
+        const n = regionGroups.reduce((sum, g) => sum + (g.country === headCountry ? g.rows.length : 0), 0);
+        html += `<h2 class="country-zone-head">${escapeHtml(radiomapCountry.countryName(headCountry))} <span class="country-zone-head__count">${n}</span></h2>`;
+      }
       const reg = grp.region;
       const rows = grp.rows;
-      const summary = buildZoneSummaryHtml(reg, rows.length);
-      const regionGroupKey = 'region:' + reg;
+      const summary = buildZoneSummaryHtml(grp);
+      const localityLabel = escapeHtml(radiomapCountry.countryConfig(grp.country).localityLabel);
+      // Chile conserva la clave sin país: es la que ya está guardada en los navegadores.
+      const regionGroupKey = 'region:' + (grp.country && grp.country !== 'CL' ? grp.country + ':' : '') + reg;
       const regionOpenAttr = (typeof shouldGroupBeOpen === 'function' ? shouldGroupBeOpen(regionGroupKey, regionIsFiltering) : true) ? ' open' : '';
 
       if (reg === 'GLOBAL' && typeof classifyGlobalStation === 'function') {
         html += `<div class="zone-group" data-region="${reg}"><details class="global-group" data-group-key="${regionGroupKey}"${regionOpenAttr}>${summary}${buildGlobalZoneHtml(rows)}</details></div>`;
+        return;
+      }
+
+      if (radiomapCountry.isNationalOrGlobal(grp)) {
+        html += `<div class="zone-group" data-region="${reg}"><details class="global-group" data-group-key="${regionGroupKey}"${regionOpenAttr}>${summary}${buildNetsTableHtml(sortBySignal(rows))}</details></div>`;
         return;
       }
 
@@ -472,7 +468,7 @@
             ${thSort('signal','Señal')}
             ${showDistance ? thSort('_dist','Distancia') : ''}
             ${thSort('rx','RX (MHz)')}${thSort('tx','TX (MHz)')}${thSort('tono','Tono')}${thSort('potencia','Pot. W')}
-            ${thSort('nombre','Club / Titular')}${thSort('comuna','Comuna')}${thSort('ubicacion','Ubicación')}
+            ${thSort('nombre','Club / Titular')}${thSort('comuna', localityLabel)}${thSort('ubicacion','Ubicación')}
           </tr></thead>
           <tbody>`;
 
@@ -509,7 +505,7 @@
           <td class="cell-tone${cellEmptyClass(r.tono)}" data-label="Tono">${fieldShown(r.tono) ? escapeHtml(String(r.tono)) : ''}</td>
           <td class="cell-pot${cellEmptyClass(r.potencia)}" data-label="Pot. W">${fieldShown(r.potencia) ? r.potencia + ' W' : ''}</td>
           <td class="cell-club${clubEmpty ? ' cell-empty' : ''}" data-label="Club / Titular">${clubStrong}${clubSmall}</td>
-          <td class="cell-comuna${cellEmptyClass(r.comuna)}" data-label="Comuna">${fieldShown(r.comuna) ? escapeHtml(r.comuna) : ''}</td>
+          <td class="cell-comuna${cellEmptyClass(r.comuna)}" data-label="${localityLabel}">${fieldShown(r.comuna) ? escapeHtml(r.comuna) : ''}</td>
           <td class="cell-ub${cellEmptyClass(r.ubicacion)}" data-label="Ubicación">${fieldShown(r.ubicacion) ? escapeHtml(r.ubicacion) : ''}</td>
         </tr>`;
       });

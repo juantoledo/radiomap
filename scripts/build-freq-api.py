@@ -32,7 +32,7 @@ SITE_URL = "https://www.radiomap.cl/"
 # Campos de NODE publicados (lista blanca: un campo nuevo del CSV no se expone hasta agregarlo aquí)
 STATION_FIELDS = (
     "signal", "nombre", "banda", "tono", "potencia", "ganancia",
-    "region", "comuna", "ubicacion", "lat", "lon",
+    "country", "region", "comuna", "ubicacion", "lat", "lon",
     "otorga", "vence", "conference", "website", "notes", "labels",
 )
 
@@ -87,7 +87,7 @@ def category_of(node: dict) -> str:
         return "atc"
     if node.get("serviceType") == "broadcast":
         return "broadcast"
-    if node.get("region") == "GLOBAL":
+    if node.get("region") in ("GLOBAL", "NACIONAL"):
         return "global"
     return "amateur"
 

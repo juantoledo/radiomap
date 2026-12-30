@@ -1,16 +1,17 @@
 /**
- * Category buckets for GLOBAL-region stations (HF nets, CB channels, international nets),
- * inferred from the `labels` field. Shared by scripts/map.js and scripts/list.js so both
+ * Category buckets for GLOBAL and NACIONAL stations (a country's own nets, CB channels,
+ * international channels), inferred from the region or the `labels` field. Shared by scripts/map.js and scripts/list.js so both
  * pages group/collapse the same way.
  */
 (function () {
   var GLOBAL_GROUPS = [
+    { key: 'nacional', title: 'Redes nacionales', test: function (labels, r) { return r.region === 'NACIONAL'; } },
     { key: 'encuentro', title: 'Frecuencias de encuentro internacional', test: function (labels) { return labels.indexOf('encuentro') >= 0; } },
     { key: 'cb', title: 'Banda ciudadana (CB)', test: function (labels) { return labels.indexOf('cb') >= 0 || labels.indexOf('banda-ciudadana') >= 0; }, collapsedByDefault: true },
     { key: 'frs', title: 'FRS (Motorola, 22 canales)', test: function (labels) { return labels.indexOf('frs') >= 0; }, collapsedByDefault: true },
     { key: 'pmr', title: 'PMR446 (16 canales)', test: function (labels) { return labels.indexOf('pmr') >= 0; }, collapsedByDefault: true },
     { key: 'baofeng', title: 'Baofeng BF-888S (16 canales de fábrica)', test: function (labels) { return labels.indexOf('baofeng') >= 0; }, collapsedByDefault: true },
-    { key: 'hf', title: 'Redes HF nacionales', test: function (labels, r) { return (r.banda || '') === 'HF'; } },
+    { key: 'hf', title: 'Otras redes HF', test: function (labels, r) { return (r.banda || '') === 'HF'; } },
     { key: 'otros', title: 'Otras estaciones globales', test: function () { return true; } }
   ];
 

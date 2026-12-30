@@ -1,44 +1,38 @@
 /**
  * Shared help modal — map and list views.
  * Injects a single #help-overlay (one DOM for all pages), open/close, focus trap.
- * Auto-opens on first visit and again after ~10 days (localStorage); closing sets the next date.
+ * Auto-opens on the first visit only (localStorage); afterwards it opens from the help button.
  */
 var _helpLastFocus = null;
 
-var ABOUT_NEXT_AT_KEY = 'radiomap-about-next-at';
-/** ms until auto-open may run again after the user closes the dialog */
-var ABOUT_AUTOSHOW_COOLDOWN_MS = 10 * 24 * 60 * 60 * 1000;
+/** Any value = already seen. The name (and the dates stored by older versions) come from a former 10-day reminder. */
+var ABOUT_SEEN_KEY = 'radiomap-about-next-at';
 
 function helpPageOk() {
   var b = document.body;
   return b && (b.classList.contains('page-map') || b.classList.contains('page-list'));
 }
 
-function getAboutNextAutoShowAt() {
+function aboutAlreadySeen() {
   try {
-    var v = window.localStorage.getItem(ABOUT_NEXT_AT_KEY);
-    if (v == null || v === '') return 0;
-    var n = parseInt(v, 10);
-    return isNaN(n) ? 0 : n;
+    return !!window.localStorage.getItem(ABOUT_SEEN_KEY);
   } catch (e) {
-    return 0;
+    return true; // Sin almacenamiento no se podría recordar: no insistir en cada página.
   }
 }
 
-function touchAboutAutoDismissed() {
+function markAboutSeen() {
   try {
-    window.localStorage.setItem(ABOUT_NEXT_AT_KEY, String(Date.now() + ABOUT_AUTOSHOW_COOLDOWN_MS));
+    window.localStorage.setItem(ABOUT_SEEN_KEY, String(Date.now()));
   } catch (e) { /* ignore */ }
 }
 
 function scheduleHelpAutoOpen() {
-  if (!helpPageOk()) return;
-  if (Date.now() < getAboutNextAutoShowAt()) return;
+  if (!helpPageOk() || aboutAlreadySeen()) return;
   var reduced =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.setTimeout(function () {
-    if (!helpPageOk()) return;
-    if (Date.now() < getAboutNextAutoShowAt()) return;
+    if (!helpPageOk() || aboutAlreadySeen()) return;
     var el = document.getElementById('help-overlay');
     if (el && el.classList.contains('open')) return;
     openHelp();
@@ -58,7 +52,7 @@ var HELP_OVERLAY_HTML =
   '<div class="help-modal-body">' +
   '<section class="help-section" id="help-sec-1">' +
   '<h3>1. Qué es Radiomap</h3>' +
-  '<p><strong>Mapa + lista</strong> de repetidoras, <strong>Echolink</strong> y <strong>DMR</strong> en Chile. Datos públicos de regulación y <strong>curación</strong> en el repo. <strong>No reemplaza</strong> autorización ni ficha oficial del titular.</p>' +
+  '<p><strong>Mapa + lista</strong> de repetidoras, <strong>Echolink</strong> y <strong>DMR</strong> en Chile, Argentina y Perú. Datos públicos de regulación (SUBTEL y ENACOM), radio clubes y <strong>curación</strong> en el repo. <strong>No reemplaza</strong> autorización ni ficha oficial del titular.</p>' +
   '</section>' +
   '<section class="help-section" id="help-sec-2">' +
   '<h3>2. Radioafición</h3>' +
@@ -67,11 +61,13 @@ var HELP_OVERLAY_HTML =
   '<section class="help-section" id="help-sec-3">' +
   '<h3>3. Uso rápido</h3>' +
   '<ul>' +
+  '<li><strong>País</strong> — elige Chile, Argentina, Perú o todos en la cabecera (en el teléfono, dentro del menú ☰). De Argentina y Perú solo hay repetidoras por ahora; AM/FM, ATC, Echolink y propagación son de Chile. Algunas repetidoras muestran una ubicación aproximada (se indica en sus notas).</li>' +
   '<li><strong>Mapa</strong> — tema ☽, filtros (☰ <span class="material-symbols-outlined help-inline-icon" aria-hidden="true">tune</span> en chico), clic en estación → panel y vecinos. <strong>Cerca de mí</strong> / <span class="material-symbols-outlined help-inline-icon" aria-hidden="true">my_location</span> y radio km.</li>' +
   '<li><strong>Ruta</strong> — <span class="material-symbols-outlined help-inline-icon" aria-hidden="true">route</span> ingresa origen y destino (texto o clic en el mapa) y ajusta el corredor; el mapa resalta las repetidoras dentro del trayecto y aplica los filtros activos.</li>' +
   '<li><strong>Onda corta</strong> — <span class="material-symbols-outlined help-inline-icon" aria-hidden="true">settings_input_antenna</span> muestra en el mapa mundial las emisoras internacionales probablemente al aire ahora (horarios <a href="http://www.eibispace.de/" target="_blank" rel="noopener">EiBi</a>), con filtros de selección múltiple por zona objetivo («Dirigidas a»), banda e idioma. En la lista, el mismo botón agrega la sección «Onda corta» por banda, con las frecuencias al aire y las que comienzan en la próxima hora, y los mismos filtros (la selección se mantiene entre mapa y lista). Oírlas depende de la propagación.</li>' +
-  '<li><strong>Lista</strong> — misma búsqueda y filtros; tabla por región.</li>' +
+  '<li><strong>Lista</strong> — misma búsqueda y filtros; tabla por región, provincia o departamento.</li>' +
   '<li><strong>CSV</strong> y <strong>compartir</strong> en la cabecera (enlace con filtros; captura opcional desde el mapa).</li>' +
+  '<li><strong>Favoritas</strong> — toca «Favorita» en el detalle de una estación y usa «Solo favoritas» en los filtros, también para exportarlas a tu radio. Se guardan sólo en este navegador.</li>' +
   '<li><strong>Mis Estaciones</strong> — agrega, edita y elimina estaciones propias (ícono <span class="material-symbols-outlined help-inline-icon" aria-hidden="true">star</span> en la cabecera). Se guardan en el navegador; <strong>exporta el CSV</strong> para no perderlas. Los datos son responsabilidad del operador.</li>' +
   '</ul>' +
   '<div class="help-modal-previews">' +
@@ -92,7 +88,7 @@ var HELP_OVERLAY_HTML =
   '<section class="help-section" id="help-sec-4">' +
   '<h3>4. Colaborar</h3>' +
   '<ul>' +
-  '<li><a href="mailto:cd3dxz@gmail.com?subject=Radiomap%20-%20colaboraci%C3%B3n">cd3dxz@gmail.com</a> — indicativo, campo a corregir, fuente si la tienes.</li>' +
+  '<li><a href="mailto:cd3dxz@gmail.com?subject=Radiomap%20-%20colaboraci%C3%B3n">cd3dxz@gmail.com</a> — o toca «Reportar un error» en el detalle de la estación: el correo se abre con los datos ya puestos.</li>' +
   '<li><a href="https://github.com/juantoledo/radiomap" target="_blank" rel="noopener noreferrer">GitHub</a></li>' +
   '</ul>' +
   '</section>' +
@@ -131,7 +127,7 @@ function closeHelp() {
     el.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
   }
-  touchAboutAutoDismissed();
+  markAboutSeen();
   if (_helpLastFocus && typeof _helpLastFocus.focus === 'function') {
     _helpLastFocus.focus();
   }

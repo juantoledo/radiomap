@@ -8,6 +8,8 @@
     if (document.body && document.body.classList.contains('page-map')) return 'map';
     if (document.body && document.body.classList.contains('page-propagacion')) return 'propagacion';
     if (document.body && document.body.classList.contains('page-stats')) return 'stats';
+    if (document.body && document.body.classList.contains('page-station')) return 'station';
+    if (document.body && document.body.classList.contains('page-region')) return 'region';
     return 'other';
   }
 
@@ -89,6 +91,15 @@
     gaSend('radiomap_shortwave_toggle', {
       state: state === 'on' ? 'on' : 'off'
     });
+  };
+  window.radiomapGaFavoriteToggle = function (state, callsign) {
+    gaSend('radiomap_favorite_toggle', { state: state === 'on' ? 'on' : 'off', callsign: String(callsign || '').slice(0, 32) });
+  };
+  window.radiomapGaReportClick = function (callsign) {
+    gaSend('radiomap_report_click', { callsign: String(callsign || '').slice(0, 32) });
+  };
+  window.radiomapGaCountrySelect = function (country) {
+    gaSend('radiomap_country_select', { country: country });
   };
   window.radiomapGaGeolocationError = function (errorCode) {
     gaSend('radiomap_geolocation_error', {

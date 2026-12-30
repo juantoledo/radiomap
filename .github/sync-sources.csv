@@ -1,7 +1,7 @@
-name,url
-Red Chile,https://redchile.org/#!/nodos
-RCDR,https://www.rcdr.cl/nodosactivos/
-Red Echolink Zello,https://www.redecholinkzello.cl/nuestros-nodos
-Conferencia Sur,https://conferenciasur.cl/#nodos
-Red Echolink Chile,https://echolinkchile.org/#nodos
-Zona DMR CL,https://zonadmr.cl/nodos/
+name,url,country
+Red Chile,https://redchile.org/#!/nodos,CL
+RCDR,https://www.rcdr.cl/nodosactivos/,CL
+Red Echolink Zello,https://www.redecholinkzello.cl/nuestros-nodos,CL
+Conferencia Sur,https://conferenciasur.cl/#nodos,CL
+Red Echolink Chile,https://echolinkchile.org/#nodos,CL
+Zona DMR CL,https://zonadmr.cl/nodos/,CL

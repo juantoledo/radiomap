@@ -1,9 +1,18 @@
 /**
  * Build / open shareable URLs: filters, near-me, map position & mode, list vs map page.
  * List view: friendly text + link. Map view: same + optional live map PNG (Web Share Level 2).
- * Requires: location-filter.js, data/data.js (NODES) for buildMapViewURLForStation
+ * Requires: countries.js, location-filter.js, data/data.js (NODES) for buildMapViewURLForStation
  */
 (function () {
+  /** «Cerca de mí» suele ser la casa de quien comparte: 2 decimales ≈ 1 km. */
+  var NEAR_SHARE_DECIMALS = 2;
+
+  /** El centro del mapa revela lo mismo si está sobre la ubicación propia. */
+  function mapCenterDecimals(center) {
+    var nm = typeof getNearMeLocation === 'function' ? getNearMeLocation() : null;
+    return nm && haversine(nm.lat, nm.lon, center.lat, center.lng) < 1 ? NEAR_SHARE_DECIMALS : 5;
+  }
+
   /**
    * Include radio (km) whenever the link encodes distance-from-reference semantics:
    * GPS (near), repetidora (signal), or an active anchor not yet reflected in p.
@@ -22,6 +31,7 @@
   /** Filters + near (no map position) — shared by buildShareViewURL and buildMapViewURLForStation */
   function buildShareQueryParams() {
     var p = new URLSearchParams();
+    p.set('country', radiomapCountry.getActiveCountry());
 
     var search = document.getElementById('search');
     if (search && search.value.trim()) p.set('search', search.value.trim());
@@ -42,7 +52,7 @@
 
     var nm = typeof getNearMeLocation === 'function' ? getNearMeLocation() : null;
     if (nm && typeof nm.lat === 'number' && typeof nm.lon === 'number') {
-      p.set('near', nm.lat.toFixed(5) + ',' + nm.lon.toFixed(5));
+      p.set('near', nm.lat.toFixed(NEAR_SHARE_DECIMALS) + ',' + nm.lon.toFixed(NEAR_SHARE_DECIMALS));
     }
 
     ensureNearRadiusInParams(p);
@@ -67,6 +77,7 @@
       var r = NODES.find(function (n) {
         return n.signal === signal;
       });
+      if (r && r.country && !radiomapCountry.isAllCountries()) p.set('country', r.country);
       if (r && r.lat != null && r.lon != null && typeof r.lat === 'number' && typeof r.lon === 'number') {
         p.set('mlat', r.lat.toFixed(5));
         p.set('mlon', r.lon.toFixed(5));
@@ -95,8 +106,9 @@
 
     var mapShare = typeof window.__radiomapGetMapShareState === 'function' ? window.__radiomapGetMapShareState() : null;
     if (mapShare && typeof mapShare.lat === 'number' && typeof mapShare.lng === 'number' && typeof mapShare.zoom === 'number') {
-      p.set('mlat', mapShare.lat.toFixed(5));
-      p.set('mlon', mapShare.lng.toFixed(5));
+      var decimals = mapCenterDecimals(mapShare);
+      p.set('mlat', mapShare.lat.toFixed(decimals));
+      p.set('mlon', mapShare.lng.toFixed(decimals));
       p.set('zoom', String(mapShare.zoom));
       if (mapShare.mode) p.set('mode', mapShare.mode);
       if (mapShare.signal) p.set('signal', mapShare.signal);
@@ -139,10 +151,11 @@
   }
 
   function sharePayloadForPage(url, isMapPage) {
+    var country = radiomapCountry.activeCountryName();
     if (isMapPage) {
       return {
         title: 'Radiomap',
-        text: '¡Hola! Te comparto esta vista del mapa de estaciones de radio en Chile: ' + url,
+        text: '¡Hola! Te comparto esta vista del mapa de estaciones de radio' + (country ? ' en ' + country : '') + ': ' + url,
       };
     }
     return {

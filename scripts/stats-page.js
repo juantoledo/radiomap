@@ -46,7 +46,8 @@
     'FRS (Motorola, 22 canales)':              'var(--green)',
     'PMR446 (16 canales)':                     'var(--uhf)',
     'Baofeng BF-888S (16 canales de fábrica)': '#f97316',
-    'Redes HF nacionales':                     '#06b6d4',
+    'Redes nacionales':                        '#06b6d4',
+    'Otras redes HF':                          '#0ea5e9',
     'Otras estaciones globales':               '#a78bfa',
   };
 
@@ -86,9 +87,9 @@
     });
 
     if (typeof NODES === 'undefined' || !Array.isArray(NODES)) return;
-    var nodes = NODES;
+    var nodes = NODES.filter(radiomapCountry.isInCountryScope);
 
-    /* ── KPI count-up (dataset completo, sin filtro) ─────────────────────────── */
+    /* ── KPI count-up (país activo, sin filtro de categoría) ─────────────────────────── */
     var byCategory = groupBy(nodes, categoryOf);
     animateCount('stats-total',      nodes.length,                  800);
     animateCount('stats-amateur',    byCategory.amateur   || 0,     900);
@@ -154,13 +155,16 @@
     var total = subset.length;
 
     var byBanda  = groupBy(subset, function (n) { return n.banda || 'Desconocida'; });
-    var byRegion = groupBy(subset, function (n) { return n.region || 'Sin región'; });
+    var byCountry = radiomapCountry.isAllCountries();
+    var byRegion = groupBy(subset, byCountry
+      ? function (n) { return radiomapCountry.countryName(n.country); }
+      : function (n) { return n.region || 'Sin región'; });
     var types    = sortDesc(computeTypes(subset));
     var byConf   = groupBy(
       subset.filter(function (n) { return n.conference && n.conference.trim() !== ''; }),
       function (n) { return n.conference; }
     );
-    var globalNodes = subset.filter(function (n) { return n.region === 'GLOBAL'; });
+    var globalNodes = subset.filter(radiomapCountry.isNationalOrGlobal);
     var byGlobalCategory = typeof classifyGlobalStation === 'function'
       ? groupBy(globalNodes, function (n) { return classifyGlobalStation(n).title; })
       : {};
@@ -178,7 +182,9 @@
     if (grid) grid.classList.toggle('stats-grid-2--single', !(hasBanda && hasTypes));
 
     setHidden('stats-region-section',
-      !renderBars('stats-region-chart', sortDesc(byRegion), total, {}, 'var(--uhf)', { labelFn: fmtRegion }));
+      !renderBars('stats-region-chart', sortDesc(byRegion), total, {}, 'var(--uhf)', byCountry ? {} : { labelFn: fmtRegion }));
+    var regionTitle = document.getElementById('stats-region-title');
+    if (regionTitle) regionTitle.textContent = 'Por ' + (byCountry ? 'país' : radiomapCountry.countryConfig().regionLabel.toLowerCase());
     setHidden('stats-conf-section',
       !renderBars('stats-conf-chart', sortDesc(byConf), total, CONF_COLORS, 'var(--green)'));
     setHidden('stats-global-section',
@@ -392,7 +398,7 @@
   function categoryOf(n) {
     if (n.isAir || n.serviceType === 'atc') return 'atc';
     if (n.serviceType === 'broadcast')      return 'broadcast';
-    if (n.region === 'GLOBAL')              return 'global';
+    if (radiomapCountry.isNationalOrGlobal(n)) return 'global';
     return 'amateur';
   }
 
