@@ -9,6 +9,7 @@ Companion to [`CLAUDE.md`](../CLAUDE.md). URL/query details, globals, script rol
 | `VERSION` | String; CI bumps on push to `main`; HTML uses `__VERSION__` for cache bust |
 | `NODES` | Array of station objects consumed by map, list, export, share |
 | `COUNTRIES` | `data/countries.json` inlined: ISO code → `name`, labels, `timeZone`, `view`, `bounds`, ordered `regions` (`{name, color}`). Read it through `radiomapCountry` (`countries.js`), not directly |
+| `CONFERENCE_LOGOS` | `data/conferences.json` inlined: conference name → `{src, width, height}`. Read it through `conferenceLogoHtml` (`station-detail-ui.js`) |
 
 Node objects follow CSV-derived fields (see `data/README.md`); the generator may add normalized booleans or extra keys — inspect `csv-to-datajs.py` / sample `NODES[0]` when in doubt.
 

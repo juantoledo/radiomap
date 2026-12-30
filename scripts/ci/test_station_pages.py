@@ -19,6 +19,7 @@ m = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(m)
 
 TEMPLATE = m.TEMPLATE.read_text(encoding="utf-8")
+LOGOS = {"RCDR": {"src": "images/conferences/rcdr.webp", "width": 168, "height": 168}}
 NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 
 
@@ -38,7 +39,7 @@ class Built(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         out = Path(tmp.name)
-        m.build(nodes, TEMPLATE, out, changes or {})
+        m.build(nodes, TEMPLATE, out, changes or {}, LOGOS)
         return out
 
     def read(self, out, path):
@@ -80,6 +81,16 @@ class SmallCases(Built):
             self.assertNotIn("javascript:", html)
             for ld in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S):
                 json.loads(ld)
+
+    def test_conference_logo(self):
+        out = self.build([
+            node(signal="CE1AAA", conference="RCDR"), node(signal="CE2AAA", conference="Sin logo"), node(signal="CE3AAA"),
+            node(signal="CE4AAA", conference="RCDR"), node(signal="CE4AAA", conference="Otra")])
+        page = self.read(out, "estacion/ce1aaa")
+        self.assertIn('src="/images/conferences/rcdr.webp" width="168" height="168" alt="Logo de RCDR"', page)
+        self.assertEqual(page.count("<h1"), 1)
+        for slug in ("ce2aaa", "ce3aaa", "ce4aaa"):
+            self.assertNotIn("conf-logo", self.read(out, f"estacion/{slug}"), slug)
 
     def test_echolink_nodes_hide_coordinates(self):
         out = self.build([node(), node(signal="CE3XYZ-L", isEcholink=True, tx="146.970")])

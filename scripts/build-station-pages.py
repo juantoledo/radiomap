@@ -285,6 +285,17 @@ def tiles(n: dict) -> str:
         f'<span class="rf-tile__foot">{escape(foot)}</span></div>' for k, label, v, foot in items) + "</div></div>"
 
 
+def conference_logo(group: list[dict], logos: dict) -> str:
+    """Logo junto al título (como conferenceLogoHtml en station-detail-ui.js), si toda la ficha es de una conferencia."""
+    names = {txt(n, "conference") for n in group}
+    name = names.pop() if len(names) == 1 else ""
+    if name not in logos:
+        return ""
+    logo = logos[name]
+    return (f'<img class="conf-logo conf-logo--detail" src="/{escape(logo["src"])}" width="{logo["width"]}" height="{logo["height"]}" '
+            f'alt="Logo de {escape(name)}" title="{escape(name)}" decoding="async">')
+
+
 def how_to_tune(n: dict) -> str:
     t = tone(n)
     if band(n) == "HF":
@@ -356,7 +367,7 @@ def nearby(slug: str, group: list[dict], groups: dict[str, list[dict]]) -> list[
     return [(s, n, round(d)) for d, s, n in found[:NEARBY_COUNT]]
 
 
-def station_page(shell: Shell, slug: str, group: list[dict], groups: dict[str, list[dict]]) -> str:
+def station_page(shell: Shell, slug: str, group: list[dict], groups: dict[str, list[dict]], logos: dict) -> str:
     n = group[0]
     signal = txt(n, "signal")
     net = n["region"] == "NACIONAL"
@@ -371,7 +382,9 @@ def station_page(shell: Shell, slug: str, group: list[dict], groups: dict[str, l
     description = f"{kind(n)} {band(n)} {signal}. {freq_summary(n)}. " + (f"{owner}. " if owner and owner != signal else "") + \
                   f"{place[0].upper() + place[1:]}. Mapa, datos y cómo programarla."
 
-    out = [f'<h1 class="doc-title">{escape(heading)}</h1>']
+    logo = conference_logo(group, logos)
+    h1 = f'<h1 class="doc-title">{escape(heading)}</h1>'
+    out = [f'<div class="doc-head">{h1}{logo}</div>' if logo else h1]
     for i, e in enumerate(group):
         if len(group) > 1:
             label = ", ".join(p for p in (nice_case(txt(e, "comuna")), band(e), nice_case(txt(e, "nombre"))) if p)
@@ -451,7 +464,7 @@ def sitemap(entries: list[tuple[str, str]]) -> str:
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
 
 
-def build(nodes: list[dict], template: str, out: Path, changes: dict[tuple, str]) -> dict[str, int]:
+def build(nodes: list[dict], template: str, out: Path, changes: dict[tuple, str], logos: dict) -> dict[str, int]:
     shell = Shell(template)
     groups = group_by_slug(nodes)
     by_region: dict[str, list[tuple[str, dict]]] = defaultdict(list)
@@ -481,7 +494,7 @@ def build(nodes: list[dict], template: str, out: Path, changes: dict[tuple, str]
             write(region_url(region), region_page(shell, region, by_region[region]))
             entries.append((region_url(region), changed([n for _, n in by_region[region]])))
     for slug, group in sorted(groups.items()):
-        write(station_url(slug), station_page(shell, slug, group, groups))
+        write(station_url(slug), station_page(shell, slug, group, groups, logos))
         entries.append((station_url(slug), changed(group)))
     (out / "sitemap.xml").write_text(sitemap(entries), encoding="utf-8", newline="\n")
     return {"regions": len(by_region), "stations": len(groups), "dated": sum(1 for _, d in entries if d)}
@@ -495,7 +508,8 @@ def main() -> None:
     changes = last_changes()
     if not changes:
         print("Aviso: sin historial de git completo; sitemap sin lastmod", file=sys.stderr)
-    c = build(api.load_js_json(args.data, "NODES"), TEMPLATE.read_text(encoding="utf-8"), args.out, changes)
+    c = build(api.load_js_json(args.data, "NODES"), TEMPLATE.read_text(encoding="utf-8"), args.out, changes,
+              api.load_js_json(args.data, "CONFERENCE_LOGOS"))
     print(f"Páginas: {c['regions']} regiones, {c['stations']} estaciones, {c['dated']} con fecha en el sitemap")
 
 

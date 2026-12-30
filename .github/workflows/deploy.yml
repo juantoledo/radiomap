@@ -30,6 +30,7 @@ jobs:
           python scripts/ci/test_countries.py
           node scripts/ci/test_countries.js
           python scripts/ci/test_import_enacom.py
+          python scripts/ci/test_conference_logos.py
           python scripts/ci/validate-csv.py
           python scripts/csv-to-datajs.py
           node scripts/ci/test_search.js
@@ -111,6 +112,7 @@ jobs:
           python scripts/ci/test_countries.py
           node scripts/ci/test_countries.js
           python scripts/ci/test_import_enacom.py
+          python scripts/ci/test_conference_logos.py
           python scripts/ci/validate-csv.py
           python scripts/csv-to-datajs.py
           node scripts/ci/test_search.js

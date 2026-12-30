@@ -1409,6 +1409,9 @@ html[data-theme="light"] #sidebar.open .sidebar-panel-slide {
   grid-column: 1;
   grid-row: 1;
 }
+.sidebar-logo { grid-column: 2; grid-row: 1; }
+.sidebar-header:has(.sidebar-logo:not(:empty)) { grid-template-columns: minmax(0, 1fr) auto auto; }
+.sidebar-logo:not(:empty) + .sidebar-close { grid-column: 3; }
 .propagation-actions-wrap--sidebar {
   grid-column: 1 / -1;
   grid-row: 2;
@@ -1718,6 +1721,24 @@ html[data-theme="light"] .btn-toggle-propagation[aria-pressed="true"] {
 }
 .station-badges:empty { display: none; }
 .station-badges > [class] { margin-left: 0; font-size: var(--fs-xxs); padding: 2px 7px; line-height: 1.35; }
+/* Logo de la conferencia: fondo blanco en ambos temas, varios son oscuros sobre transparente */
+.conf-logo {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: auto;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid var(--border);
+}
+.conf-logo--detail { display: block; height: 56px; max-width: 120px; padding: 3px; border-radius: 8px; }
+/* En la celda del club: junto a las insignias de la señal no cabe en un teléfono */
+.conf-logo--row { float: left; height: 24px; max-width: 64px; margin: 0 8px 0 0; padding: 1px; border-radius: 4px; }
+.conf-logo--row ~ small { display: block; clear: left; }
+.sidebar-logo:empty,
+.station-detail-logo:empty { display: none; }
+@media (max-width: 360px) {
+  .conf-logo--detail { height: 48px; max-width: 88px; }
+}
 .badge-dist {
   font-family: var(--font-mono);
   border: 1px solid var(--border);
@@ -3555,6 +3576,7 @@ html[data-theme="light"] .doc-callout {
 /* Páginas generadas (build-station-pages.py): portada por región, tabla de región y ficha de estación */
 .doc-main--data { max-width: 60rem; }
 .page-station .doc-main--data { max-width: 42rem; }
+.doc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .doc-crumbs { margin-bottom: 14px; font-family: var(--font-sans); font-size: var(--fs-sm); color: var(--text-dim); }
 .doc-crumbs a { display: inline-block; padding: 6px 0; color: var(--accent); }
 .doc-entry { margin: 32px 0 12px; font-family: var(--font-display); font-size: var(--fs-md); color: var(--text-bright); }
@@ -4970,6 +4992,7 @@ body.page-list .rpt-table tbody tr.rpt-row:focus-visible { outline: 2px solid va
   }
   :is(body.page-list, .global-subgroup) .rpt-table tbody tr td.cell-club strong { display: inline; font-weight: 500; }
   :is(body.page-list, .global-subgroup) .rpt-table tbody tr td.cell-club small { display: none; }
+  .conf-logo--row { float: none; height: 20px; margin-right: 6px; vertical-align: middle; }
 
   /* 3 · Lugar: «Comuna · Ubicación» (sigue a la RF si no hay club, p. ej. emisoras) */
   :is(body.page-list, .global-subgroup) .rpt-table tbody tr td:is(.cell-comuna, .cell-ub) {

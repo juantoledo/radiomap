@@ -1,0 +1,8 @@
+{
+  "RCDR": {"logo": "rcdr.webp", "page": "https://www.rcdr.cl/", "pick": "rcdr log", "width": 168, "height": 168},
+  "Red Chile": {"logo": "red-chile.webp", "page": "https://redchile.org/", "pick": "og:image", "width": 168, "height": 168},
+  "Red Echolink Chile": {"logo": "red-echolink-chile.webp", "page": "https://echolinkchile.org/", "pick": "og:image", "width": 168, "height": 168},
+  "Red Echolink Zello": {"logo": "red-echolink-zello.webp", "page": "https://www.redecholinkzello.cl/", "pick": "og:image", "width": 170, "height": 168},
+  "SUR": {"logo": "sur.webp", "page": "https://conferenciasur.cl/", "pick": "logo-conferencia-sur", "width": 171, "height": 168},
+  "Zona DMR CL": {"logo": "zona-dmr-cl.webp", "page": "https://zonadmr.cl/", "pick": "/img/logo.png", "width": 480, "height": 86}
+}

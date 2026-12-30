@@ -146,6 +146,8 @@
     }
     subEl.textContent = fieldShown(r.nombre) ? String(r.nombre).trim() : '';
     badgesEl.innerHTML = buildStationBadgesHtml(r, { distKm: distKm });
+    const logoEl = document.getElementById('station-detail-logo');
+    if (logoEl) logoEl.innerHTML = conferenceLogoHtml(r, 'detail');
     bodyEl.innerHTML = buildStationDetailHtml(r, 'modal');
     bodyEl.scrollTop = 0;
 
@@ -227,6 +229,8 @@
     if (bodyEl) bodyEl.innerHTML = '';
     const badgesEl = document.getElementById('station-detail-badges');
     if (badgesEl) badgesEl.innerHTML = '';
+    const logoEl = document.getElementById('station-detail-logo');
+    if (logoEl) logoEl.innerHTML = '';
     try {
       if (stationDetailLastFocus && typeof stationDetailLastFocus.focus === 'function') {
         stationDetailLastFocus.focus();
@@ -337,10 +341,10 @@
 
   /** Tabla de redes y canales (con notas: modo, uso) en vez de la tabla de región. */
   function buildNetsTableHtml(rows) {
-    function cell(cls, label, v) {
+    function cell(cls, label, v, lead) {
       var text = fieldShown(v) ? escapeHtml(String(v)) : '';
       var titleAttr = text ? ' title="' + text + '"' : '';
-      return '<td class="' + cls + cellEmptyClass(v) + '" data-label="' + label + '"' + titleAttr + '>' + text + '</td>';
+      return '<td class="' + cls + cellEmptyClass(v) + '" data-label="' + label + '"' + titleAttr + '>' + (text && lead ? lead : '') + text + '</td>';
     }
     var html = '<div class="global-panel-table-wrap"><table class="rpt-table"><thead><tr>' +
       '<th class="col-signal">Señal</th><th class="col-club">Red / Club</th><th class="col-banda">Banda</th>' +
@@ -351,7 +355,7 @@
       var shareBtn = '<span class="cell-signal-share"><button type="button" class="share-btn" data-signal="' + sigAttr + '" aria-label="Compartir ' + sigAttr + '" title="Compartir detalles"><span class="material-symbols-outlined" aria-hidden="true">share</span></button></span>';
       html += '<tr class="rpt-row" tabindex="0" data-signal="' + sigAttr + '" data-node-idx="' + r._idx + '"' + svcDataAttr(r) + '>' +
         '<td class="cell-signal" data-label="Señal"><span class="cell-signal-left"><span class="cell-signal-main">' + escapeHtml(r.signal || '—') + '</span></span>' + shareBtn + '</td>' +
-        cell('cell-club', 'Red / Club', r.nombre) +
+        cell('cell-club', 'Red / Club', r.nombre, conferenceLogoHtml(r, 'row')) +
         cell('cell-banda', 'Banda', r.banda) +
         cell('cell-freq freq-rx', 'RX (MHz)', r.rx) +
         cell('cell-freq freq-tx', 'TX (MHz)', r.tx) +
@@ -502,7 +506,7 @@
           <td class="cell-freq freq-tx${cellEmptyClass(r.tx)}" data-label="TX (MHz)">${freqCellHtml(r, r.tx)}</td>
           <td class="cell-tone${cellEmptyClass(r.tono)}" data-label="Tono">${fieldShown(r.tono) ? escapeHtml(String(r.tono)) : ''}</td>
           <td class="cell-pot${cellEmptyClass(r.potencia)}" data-label="Pot. W">${fieldShown(r.potencia) ? r.potencia + ' W' : ''}</td>
-          <td class="cell-club${clubEmpty ? ' cell-empty' : ''}" data-label="Club / Titular">${clubStrong}${clubSmall}</td>
+          <td class="cell-club${clubEmpty ? ' cell-empty' : ''}" data-label="Club / Titular">${fieldShown(r.nombre) ? conferenceLogoHtml(r, 'row') : ''}${clubStrong}${clubSmall}</td>
           <td class="cell-comuna${cellEmptyClass(r.comuna)}" data-label="${localityLabel}">${fieldShown(r.comuna) ? escapeHtml(r.comuna) : ''}</td>
           <td class="cell-ub${cellEmptyClass(r.ubicacion)}" data-label="Ubicación">${fieldShown(r.ubicacion) ? escapeHtml(r.ubicacion) : ''}</td>
         </tr>`;
