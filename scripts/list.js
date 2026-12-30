@@ -543,7 +543,7 @@
       return;
     }
     if (!navigator.geolocation) {
-      alert('Tu navegador no soporta geolocalización.');
+      radiomapToast('Tu navegador no soporta geolocalización.', { error: true });
       return;
     }
     const btn = document.getElementById('btn-nearme');
@@ -558,7 +558,7 @@
       },
       function () {
         if (btn) btn.disabled = false;
-        alert('No se pudo obtener tu ubicación. Verifica que el permiso esté concedido.');
+        radiomapToast('No se pudo obtener tu ubicación. Verifica que el permiso esté concedido.', { error: true });
       }
     );
   }

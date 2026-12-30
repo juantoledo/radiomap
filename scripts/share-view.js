@@ -138,7 +138,7 @@
     var u = url != null ? String(url) : '';
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(u).then(function () {
-        alert('Enlace copiado al portapapeles.');
+        radiomapToast('Enlace copiado al portapapeles.');
         if (onMethod) onMethod('clipboard');
       }).catch(function () {
         window.prompt('Copia este enlace:', u);

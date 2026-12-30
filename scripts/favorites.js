@@ -28,7 +28,7 @@
     try {
       root.localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(favorites)));
     } catch (e) {
-      root.alert('No se pudo guardar: el navegador no permite almacenar datos de este sitio.');
+      root.radiomapToast('No se pudo guardar: el navegador no permite almacenar datos de este sitio.', { error: true });
       favorites = new Set(read());
     }
     return has(signal);

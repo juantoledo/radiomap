@@ -228,6 +228,7 @@
     var sb = document.getElementById('sidebar');
     if (!sb) return;
     sb.classList.toggle('open', !!isOpen);
+    document.body.classList.toggle('map-sidebar-open', !!isOpen); // en el teléfono oculta el panel de ruta (theme.css)
     if (isOpen) {
       sb.removeAttribute('inert');
       sb.removeAttribute('aria-hidden');
@@ -500,7 +501,9 @@
     // Con onda corta activa, la búsqueda puede no coincidir con repetidores pero sí con emisoras: no tapar el mapa.
     var sw = window.radiomapShortwave;
     var shortwaveMatches = !!(sw && sw.isOn() && sw.shownCount() > 0);
-    if (visibleSet.size === 0 && !shortwaveMatches) {
+    // Con una ruta calculada, el panel de ruta ya dice que no hay estaciones: no tapar el trazado.
+    var routeActive = window.__radiomapRouteFilterIdxs instanceof Set;
+    if (visibleSet.size === 0 && !shortwaveMatches && !routeActive) {
       el.innerHTML = typeof buildGuidedEmptyStateHtml === 'function'
         ? buildGuidedEmptyStateHtml()
         : '<div class="no-results no-results--guided"><p class="no-results-title">Sin resultados</p><button type="button" class="btn-clear-filters" onclick="clearAllFilters()">Limpiar filtros</button></div>';
@@ -572,7 +575,7 @@
       if (typeof window.radiomapGaScheduleFilterApply === 'function') window.radiomapGaScheduleFilterApply();
       return;
     }
-    if(!navigator.geolocation){ alert('Tu navegador no soporta geolocalización.'); return; }
+    if(!navigator.geolocation){ radiomapToast('Tu navegador no soporta geolocalización.', { error: true }); return; }
     const btn = document.getElementById('btn-nearme');
     if(btn) btn.disabled = true;
     requestNearMeLocation(
@@ -599,7 +602,7 @@
       },
       function(){
         if(btn) btn.disabled = false;
-        alert('No se pudo obtener tu ubicación. Verifica que el permiso esté concedido.');
+        radiomapToast('No se pudo obtener tu ubicación. Verifica que el permiso esté concedido.', { error: true });
       }
     );
   }
@@ -708,11 +711,8 @@
     const distAnchor = typeof getDistanceFilterAnchor === 'function' ? getDistanceFilterAnchor() : null;
     let visibleIndices = getVisibleNodeIndices();
     // Route planner — intersect with corridor stations (respects active filters)
-    if (window.__radiomapRouteFilterSignals instanceof Set && window.__radiomapRouteFilterSignals.size > 0) {
-      visibleIndices = visibleIndices.filter(function(i) {
-        return window.__radiomapRouteFilterSignals.has(NODES[i].signal);
-      });
-    }
+    const routeIdxs = window.__radiomapRouteFilterIdxs;
+    if (routeIdxs instanceof Set) visibleIndices = visibleIndices.filter(function (i) { return routeIdxs.has(i); });
     visibleSet = new Set(visibleIndices);
     const visibleNodes = visibleIndices.map(function (i) { return NODES[i]; });
     var clearedSelection = false;
@@ -810,7 +810,12 @@
   }
 
   function selectRepeater(idx, interaction, openOpts){
-    if (window.__radiomapRoutePanelOpen) return;
+    // Eligiendo un punto en el mapa (ruta, cobertura): tocar un marcador elige ese lugar, no la estación.
+    if (window.__radiomapPickHandler) {
+      const picked = NODES[idx];
+      if (interaction === 'map_marker' && picked) window.__radiomapPickHandler(picked.lat, picked.lon);
+      return;
+    }
     openOpts = openOpts || {};
     var prevIdx = selectedIdx;
     var prevSig = prevIdx !== null && NODES[prevIdx] ? NODES[prevIdx].signal : null;
@@ -828,7 +833,8 @@
     if (r && typeof window.radiomapGaStationSelect === 'function') {
       window.radiomapGaStationSelect(r.signal, interaction || 'select');
     }
-    if (typeof setRadiusRefSignal === 'function') {
+    // En una ruta, mirar una estación no la deja como referencia de distancia al cerrar el planificador.
+    if (typeof setRadiusRefSignal === 'function' && !(window.__radiomapRouteFilterIdxs instanceof Set)) {
       if (r && r.lat != null && r.lon != null && typeof r.lat === 'number' && typeof r.lon === 'number') {
         setRadiusRefSignal(r.signal);
       } else if (typeof clearRadiusRefSignal === 'function') {
@@ -891,33 +897,7 @@
       html += '<div class="sb-section-title">NODOS CERCANOS <span class="sb-neighbor-actions"><a href="#" class="sb-download-neighbors" onclick="openNeighborsExportDialog();return false" title="Descargar nodos cercanos como CSV"><span class="material-symbols-outlined" aria-hidden="true">download</span> CSV</a><a href="#" class="sb-share-neighbors" onclick="shareNeighbors();return false" title="Compartir enlace con filtros, mapa y esta estación (panel de nodos cercanos)"><span class="material-symbols-outlined" aria-hidden="true">share</span> Compartir</a></span></div>';
       html += filteredNeighbors.map(n=>{
         const nb = NODES[n.idx];
-        const nc = radiomapCountry.regionColor(nb);
-        const rfInlineN = buildStationRfInlineHtml(nb);
-        const rawClubN = (nb.nombre || getClubName(nb.signal) || '').trim();
-        const metaPieces = [];
-        if (fieldShown(rawClubN)) metaPieces.push(rawClubN);
-        if (fieldShown(nb.comuna)) metaPieces.push(String(nb.comuna).trim());
-        const metaLabel = metaPieces.join(' · ');
-        const metaHtml = metaLabel
-          ? '<div class="neighbor-meta" title="' + escapeAttr(metaLabel) + '">' + escapeHtml(metaLabel) + '</div>'
-          : '';
-        const detailsHtml = rfInlineN ? '<div class="neighbor-details">' + rfInlineN + '</div>' : '';
-        const isSelected = n.idx === idx;
-        const distStr = n.dist === 0 ? '0 km' : n.dist+' km';
-        var neighborSvc = typeof stationServiceNeighborDotHtml === 'function' ? stationServiceNeighborDotHtml(nb, nc) : '';
-        const dotEl = nb.isEcholink
-          ? '<div class="neighbor-echolink" style="background:'+nc+'" title="Echolink">e</div>'
-          : nb.isDMR
-          ? '<div class="neighbor-dmr" style="background:'+nc+'" title="DMR"><span class="neighbor-dmr-letter" aria-hidden="true">d</span></div>'
-          : neighborSvc
-          ? neighborSvc
-          : '<div class="neighbor-dot" style="background:'+nc+'"></div>';
-        return '<div class="neighbor-row'+(isSelected?' neighbor-selected':'')+'" onclick="selectRepeater('+n.idx+',\'neighbor\')" tabindex="0" role="button" data-idx="'+n.idx+'" aria-label="'+escapeAttr(nb.signal)+(isSelected?' (este)':'')+'">' +
-          dotEl +
-          '<div class="neighbor-main"><span class="neighbor-signal">'+escapeHtml(nb.signal)+(isSelected?' (este)':'')+'</span>' +
-          metaHtml +
-          detailsHtml + '</div>' +
-          '<span class="neighbor-dist">'+distStr+'</span></div>';
+        return buildStationRowHtml(nb, { dist: n.dist + ' km', club: nb.nombre || getClubName(nb.signal), selected: n.idx === idx });
       }).join('');
     }
 
@@ -1025,7 +1005,7 @@
       fallbackCopyShareUrl(urlStr);
     } else {
       try {
-        navigator.clipboard.writeText(urlStr).then(function () { alert('Enlace copiado al portapapeles.'); });
+        navigator.clipboard.writeText(urlStr).then(function () { radiomapToast('Enlace copiado al portapapeles.'); });
       } catch (e) {
         window.prompt('Copia este enlace:', urlStr);
       }
@@ -1053,9 +1033,10 @@
 
   /** Clic en el mapa (no en marcador): cerrar panel y quitar repetidora como referencia de distancia. GPS «cerca de mí» no se toca. */
   map.on('click', function (e) {
-    if (typeof window.__radiomapMapClickHook === 'function') window.__radiomapMapClickHook(e.latlng.lat, e.latlng.lng);
-  });
-  map.on('click', function () {
+    if (window.__radiomapPickHandler) {
+      window.__radiomapPickHandler(e.latlng.lat, e.latlng.lng);
+      return;
+    }
     var hadSelection = selectedIdx !== null;
     var hadRef = typeof getRadiusRefSignal === 'function' && !!getRadiusRefSignal();
     if (!hadSelection && !hadRef) return;
@@ -1120,18 +1101,25 @@
     });
   })();
 
-  (function wireNeighborKeyboard() {
-    var sidebar = document.getElementById('sidebar');
-    if (!sidebar) return;
-    sidebar.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
+  /** Filas de estación (buildStationRowHtml) del panel lateral y del panel de ruta. */
+  (function wireStationRows() {
+    function onRow(e) {
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
       var row = e.target.closest('.neighbor-row');
       if (!row) return;
+      e.preventDefault();
       var idx = parseInt(row.getAttribute('data-idx'), 10);
-      if (!isNaN(idx)) {
-        e.preventDefault();
-        selectRepeater(idx, 'neighbor');
-      }
+      if (isNaN(idx)) return;
+      var from = row.getAttribute('data-from');
+      selectRepeater(idx, from);
+      // Desde la ruta la estación puede estar fuera de la vista.
+      if (from === 'route_planner' && hasCoords(NODES[idx])) map.panTo([NODES[idx].lat, NODES[idx].lon]);
+    }
+    ['sidebar', 'route-panel'].forEach(function (id) {
+      var panel = document.getElementById(id);
+      if (!panel) return;
+      panel.addEventListener('click', onRow);
+      panel.addEventListener('keydown', onRow);
     });
   })();
 
@@ -1211,7 +1199,7 @@
           propagationActiveSignal = null;
           rp.clearPropagationOverlay(propagationLayerGroup);
           removePropagationLegend();
-          alert('No se pudo cargar el mapa de propagación.');
+          radiomapToast('No se pudo cargar el mapa de propagación.', { error: true });
           syncRadiomapMapUiToUrl();
         })
         .finally(function () {

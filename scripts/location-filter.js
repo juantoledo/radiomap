@@ -100,6 +100,8 @@ function getDistanceFilterAnchor() {
   if (g && typeof g.lat === 'number' && typeof g.lon === 'number' && !isNaN(g.lat) && !isNaN(g.lon)) {
     return { lat: g.lat, lon: g.lon, kind: 'gps' };
   }
+  // Con una ruta calculada, el corredor ya limita la zona: elegir una estación no debe ocultar el resto del camino.
+  if (window.__radiomapRouteFilterIdxs instanceof Set) return null;
   if (typeof window.__radiomapRadiusReference === 'function') {
     var live = window.__radiomapRadiusReference();
     if (live && typeof live.lat === 'number' && typeof live.lon === 'number' && !isNaN(live.lat) && !isNaN(live.lon)) {

@@ -67,7 +67,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Goldman:wght@400;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,arrow_back,arrow_forward,bookmark,chevron_left,chevron_right,close,code,dark_mode,delete,download,edit,expand_more,favorite,filter_alt_off,flag,help,import_export,info,language,layers,light_mode,location_on,map,menu,menu_book,my_location,public,radar,radio,radio_button_unchecked,route,search,settings_input_antenna,share,star,tune,upload,upload_file,warning&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=add,arrow_back,arrow_forward,bookmark,chevron_left,chevron_right,close,code,dark_mode,delete,directions,download,edit,expand_more,favorite,filter_alt_off,flag,help,import_export,info,language,layers,light_mode,location_on,map,menu,menu_book,my_location,public,radar,radio,radio_button_unchecked,route,search,settings_input_antenna,share,star,tune,upload,upload_file,warning&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb">
 <link rel="stylesheet" href="css/theme.css?v=__VERSION__">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO"></script>
@@ -91,6 +91,7 @@
 <script defer src="scripts/exporter/opengd77/mapper.js?v=__VERSION__"></script>
 <script defer src="scripts/help.js?v=__VERSION__"></script><script defer src="scripts/station-display.js?v=__VERSION__"></script>
 <script defer src="scripts/station-report.js?v=__VERSION__"></script>
+<script defer src="scripts/geo-tools.js?v=__VERSION__"></script>
 <script defer src="scripts/station-detail-ui.js?v=__VERSION__"></script>
 <script defer src="scripts/global-groups.js?v=__VERSION__"></script>
 <script defer src="scripts/propagation-map.js?v=__VERSION__"></script>
@@ -335,6 +336,7 @@
         <button type="button" id="btn-route-calculate" class="route-btn route-btn--primary">Calcular ruta</button>
         <button type="button" id="btn-route-clear" class="route-btn route-btn--ghost">Limpiar</button>
       </div>
+      <div id="route-results" class="route-results" aria-live="polite" hidden></div>
     </div>
   </div>
 
