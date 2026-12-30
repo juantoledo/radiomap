@@ -600,6 +600,7 @@
     sbSig.style.color = 'var(--accent)';
     document.getElementById('sb-club').textContent = panel.sub;
     document.getElementById('sb-badges').innerHTML = '';
+    document.getElementById('sb-logo').innerHTML = '';
     body.innerHTML = panel.html;
     if (!isRefresh) body.scrollTop = 0;
     delete body.dataset.stationIdx;
@@ -928,6 +929,7 @@
     }
     document.getElementById('sb-club').textContent = fieldShown(club) ? club : '';
     document.getElementById('sb-badges').innerHTML = buildStationBadgesHtml(r);
+    document.getElementById('sb-logo').innerHTML = conferenceLogoHtml(r, 'detail');
 
     const body = document.getElementById('sb-body');
     let html = buildStationDetailHtml(r, 'sidebar');

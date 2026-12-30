@@ -192,6 +192,21 @@
     return html;
   }
 
+  /**
+   * Logo de la conferencia (CONFERENCE_LOGOS en data.js), o '' si no tiene.
+   * @param {object} r node
+   * @param {'detail'|'row'} variant en las filas es decorativo: el nombre va en el title
+   */
+  function conferenceLogoHtml(r, variant) {
+    var conf = text(r.conference);
+    var logos = typeof CONFERENCE_LOGOS !== 'undefined' ? CONFERENCE_LOGOS : {};
+    // hasOwnProperty: en «Mis estaciones» la conferencia es texto libre («constructor»).
+    if (!conf || !Object.prototype.hasOwnProperty.call(logos, conf)) return '';
+    var logo = logos[conf];
+    return '<img class="conf-logo conf-logo--' + variant + '" src="' + esc(logo.src) + '" width="' + logo.width + '" height="' + logo.height +
+      '" alt="' + (variant === 'row' ? '' : 'Logo de ' + esc(conf)) + '" title="' + esc(conf) + '" loading="lazy" decoding="async">';
+  }
+
   function item(label, html) {
     return html
       ? '<div class="sd-item"><dt>' + esc(label) + '</dt><dd>' + html + '</dd></div>'
@@ -312,6 +327,7 @@
     buildStationRowHtml: buildStationRowHtml,
     buildStationBadgesHtml: buildStationBadgesHtml,
     buildStationDetailHtml: buildStationDetailHtml,
+    conferenceLogoHtml: conferenceLogoHtml,
     stationPageSlug: stationPageSlug,
     stationPageUrl: stationPageUrl
   };

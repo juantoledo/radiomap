@@ -101,6 +101,23 @@ check('detalle: las secciones vacías no se dibujan', function () {
   });
 });
 
+check('logo de la conferencia: solo si está registrada, y con valores escapados', function () {
+  global.CONFERENCE_LOGOS = {
+    'RCDR': { src: 'images/conferences/rcdr.webp', width: 168, height: 168 },
+    'A"<b>': { src: 'images/conferences/a.webp', width: 10, height: 10 }
+  };
+  var detail = ui.conferenceLogoHtml({ conference: ' RCDR ' }, 'detail');
+  assert.ok(detail.indexOf('src="images/conferences/rcdr.webp" width="168" height="168" alt="Logo de RCDR"') > 0, detail);
+  assert.ok(ui.conferenceLogoHtml({ conference: 'RCDR' }, 'row').indexOf('alt="" title="RCDR"') > 0);
+  var escaped = ui.conferenceLogoHtml({ conference: 'A"<b>' }, 'detail');
+  assert.ok(escaped && escaped.indexOf('<b>') < 0 && escaped.indexOf('A"') < 0, escaped);
+  ['', undefined, 'Sistema Interconectado CE2RPE', 'constructor', '__proto__'].forEach(function (name) {
+    assert.strictEqual(ui.conferenceLogoHtml({ conference: name }, 'detail'), '', String(name));
+  });
+  delete global.CONFERENCE_LOGOS;
+  assert.strictEqual(ui.conferenceLogoHtml({ conference: 'RCDR' }, 'detail'), '');
+});
+
 if (failures) {
   console.log(failures + ' test(s) fallidos');
   process.exit(1);

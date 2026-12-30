@@ -97,6 +97,16 @@ Los `README.md` dentro de cada carpeta de señal documentan corridas concretas (
 - **`isEcholink`**: valor verdadero con `1`, `true` o `yes` (insensible a mayúsculas).
 - **`conference`**: texto libre para agrupar nodos de la misma conferencia o red (no solo Echolink: también DMR, p. ej. red [Zona DMR CL](https://zonadmr.cl/nodos/)).
 
+### Logos de las conferencias
+
+[`conferences.json`](conferences.json) indica de dónde sale el logo de cada conferencia (`page` y `pick`: `og:image` o un fragmento del `src` de la imagen) y qué archivo de [`images/conferences/`](../images/conferences/) lo guarda. La clave es el valor exacto de `conference`. Se ven en el detalle, en las filas de la lista y en las fichas.
+
+- **Actualizar:** `python scripts/fetch-conference-logos.py` (o `--only "RCDR"`; requiere Pillow), revisar las imágenes y correr `python scripts/csv-to-datajs.py`. Si un sitio falla, se conserva el logo anterior.
+- **Agregar:** una línea nueva con `logo`, `page` y `pick`, y los mismos pasos.
+- **Sin logo:** Sistema Interconectado CE2RPE, porque su única página está en QRZ.com, que no admite acceso automático.
+
+Los logos pertenecen a cada red y se usan sólo para identificarla; no los cubre la licencia de este repositorio. Si una red pide retirar el suyo, se borra su entrada y su archivo.
+
 ### `isDMR`, `color`, `slot` y `tg`
 
 - **`isDMR`**: misma convención booleana que `isEcholink`.

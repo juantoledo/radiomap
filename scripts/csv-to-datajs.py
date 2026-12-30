@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Convierte data/curated_stations.csv a data/data.js (NODES, VERSION, COUNTRIES).
+Convierte data/curated_stations.csv a data/data.js (NODES, VERSION, COUNTRIES, CONFERENCE_LOGOS).
 Se ejecuta en CI antes del deploy para generar data.js desde el CSV fuente.
 """
 from __future__ import annotations
@@ -13,6 +13,7 @@ from pathlib import Path
 
 CSV_PATH = Path(__file__).resolve().parent.parent / "data" / "curated_stations.csv"
 COUNTRIES_PATH = Path(__file__).resolve().parent.parent / "data" / "countries.json"
+CONFERENCES_PATH = Path(__file__).resolve().parent.parent / "data" / "conferences.json"
 OUT_PATH = Path(__file__).resolve().parent.parent / "data" / "data.js"
 PROPAGATION_ROOT = Path(__file__).resolve().parent.parent / "data" / "propagation"
 
@@ -161,6 +162,12 @@ def load_countries(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def load_conference_logos(path: Path = CONFERENCES_PATH) -> dict:
+    """Conferencia → logo (ruta desde la raíz del sitio y tamaño real); ver scripts/fetch-conference-logos.py."""
+    return {name: {"src": f"images/conferences/{c['logo']}", "width": c["width"], "height": c["height"]}
+            for name, c in json.loads(path.read_text(encoding="utf-8")).items()}
+
+
 def main(csv_path: Path = CSV_PATH, countries_path: Path = COUNTRIES_PATH, out_path: Path = OUT_PATH) -> None:
     if not csv_path.exists():
         raise SystemExit(f"CSV no encontrado: {csv_path}")
@@ -181,12 +188,14 @@ def main(csv_path: Path = CSV_PATH, countries_path: Path = COUNTRIES_PATH, out_p
             if dcf_path.is_file():
                 node["propagationDcf"] = dcf_path.read_text(encoding="utf-8")
 
-    out = f"""// Radiomap — datos centralizados (generado desde curated_stations.csv y countries.json)
+    out = f"""// Radiomap — datos centralizados (generado desde curated_stations.csv, countries.json y conferences.json)
 const VERSION = '{read_version(out_path)}';
 
 const NODES = {json.dumps(nodes, ensure_ascii=False)};
 
 const COUNTRIES = {json.dumps(load_countries(countries_path), ensure_ascii=False)};
+
+const CONFERENCE_LOGOS = {json.dumps(load_conference_logos(), ensure_ascii=False)};
 """
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
