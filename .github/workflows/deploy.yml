@@ -37,6 +37,7 @@ jobs:
           node scripts/ci/test_splash.js
           node scripts/ci/test_geo_tools.js
           node scripts/ci/test_coverage_point.js
+          node scripts/ci/test_freq_match.js
           python scripts/ci/test_icons.py
 
       - name: Build shortwave.js from EiBi
@@ -117,6 +118,7 @@ jobs:
           node scripts/ci/test_splash.js
           node scripts/ci/test_geo_tools.js
           node scripts/ci/test_coverage_point.js
+          node scripts/ci/test_freq_match.js
           python scripts/ci/test_icons.py
 
       - name: Build shortwave.js from EiBi

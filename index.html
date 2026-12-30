@@ -234,10 +234,25 @@
             <label class="filter-checkbox-row"><input type="checkbox" data-filter-value="broadcast"> AM/FM Broadcast</label>
           </div>
         </section>
+        <section class="filter-section" aria-labelledby="filter-heading-duplex">
+          <h3 class="filter-section__heading" id="filter-heading-duplex">Modo</h3>
+          <div class="filter-checkbox-list filter-checkbox-list--compact" id="filter-duplex">
+            <label class="filter-checkbox-row filter-checkbox-row--all"><input type="checkbox" data-filter-all="1" checked> Todos</label>
+            <label class="filter-checkbox-row"><input type="checkbox" data-filter-value="duplex"> Dúplex</label>
+            <label class="filter-checkbox-row"><input type="checkbox" data-filter-value="simplex"> Símplex</label>
+          </div>
+        </section>
         <section class="filter-section" aria-labelledby="filter-heading-conference">
           <h3 class="filter-section__heading" id="filter-heading-conference">Conferencia / red</h3>
           <div class="filter-checkbox-list" id="filter-conference">
             <label class="filter-checkbox-row filter-checkbox-row--all"><input type="checkbox" data-filter-all="1" checked> Todas</label>
+          </div>
+        </section>
+        <section class="filter-section" aria-labelledby="filter-heading-tone">
+          <h3 class="filter-section__heading" id="filter-heading-tone">Tono (Hz)</h3>
+          <div class="filter-checkbox-list filter-checkbox-list--compact" id="filter-tone">
+            <label class="filter-checkbox-row filter-checkbox-row--all"><input type="checkbox" data-filter-all="1" checked> Todos</label>
+            <label class="filter-checkbox-row"><input type="checkbox" data-filter-value="none"> Sin tono</label>
           </div>
         </section>
       </div>
@@ -364,6 +379,8 @@
 </footer>
 </div><!-- #app -->
 
+<script defer src="scripts/freq-match.js?v=__VERSION__"></script>
+<script defer src="scripts/freq-lookup.js?v=__VERSION__"></script>
 <script defer src="scripts/map.js?v=__VERSION__"></script>
 <script defer src="scripts/route-planner.js?v=__VERSION__"></script>
 <script defer src="scripts/coverage-point.js?v=__VERSION__"></script>

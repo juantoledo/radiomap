@@ -5540,6 +5540,9 @@ body.page-list .global-subgroup .rpt-table thead tr { background: var(--surface)
   align-items: flex-end;
   gap: 8px;
 }
+@media (min-width: 769px) {
+  .map-float-tools { bottom: 52px; } /* el pie de página tapa el borde inferior del mapa */
+}
 .map-float-btn {
   display: inline-flex;
   align-items: center;
@@ -7211,3 +7214,56 @@ body.page-list .sw-zone__filters {
   #shortwave-panel-host.sw-panel { right: 6px; left: 6px; bottom: 24px; width: auto; padding: 8px 10px; }
   .sw-panel__note { display: none; }
 }
+
+/* ── «¿Qué escuché?» (freq-lookup.js) y filtro Tono ─────────────────────── */
+.freq-lookup-chip {
+  flex: 1 1 100%;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  text-align: left;
+  cursor: pointer;
+}
+.freq-lookup-chip[hidden] { display: none; }
+.freq-lookup-chip--empty { display: block; width: 100%; margin-bottom: 14px; }
+.freq-lookup-chip strong { color: var(--text-bright); }
+.freq-lookup-chip:hover { border-color: var(--text-bright); }
+.freq-lookup-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#freq-lookup-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(460px, calc(100vw - 24px));
+  height: fit-content;
+  max-height: min(80dvh, calc(100dvh - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: hidden auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+}
+#freq-lookup-dialog::backdrop { background: rgba(0,0,0,0.6); }
+.freq-lookup__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.freq-lookup__head h2 { margin: 0; font-family: var(--font-display); font-size: var(--fs-md); color: var(--text-bright); }
+.freq-lookup__body { padding: 4px 16px 16px; }
+.freq-lookup__hint { margin: 0 0 4px; font-size: var(--fs-xxs); line-height: 1.45; color: var(--text-dim); }
+.freq-lookup__sw { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); line-height: 1.5; color: var(--text-bright); }
+#filter-tone { flex-direction: row; flex-wrap: wrap; }

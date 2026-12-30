@@ -653,7 +653,7 @@
     if (!body) return;
     var c = typeof getFilterCriteria === 'function' ? getFilterCriteria() : { q: '', bandas: [], types: [], conferences: [] };
     c = Object.assign({}, c, { regions: [] });
-    var isFiltering = !!c.q || (c.bandas && c.bandas.length) || (c.types && c.types.length) || (c.conferences && c.conferences.length);
+    var isFiltering = criteriaNarrowsList(c);
     var rows = NODES.filter(function (r) {
       return radiomapCountry.isNationalOrGlobal(r) && (typeof nodeMatchesFilterCriteria !== 'function' || nodeMatchesFilterCriteria(r, c, null));
     }).slice().sort(function (a, b) {

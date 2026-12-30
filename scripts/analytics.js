@@ -21,6 +21,8 @@
     parts.push('r' + (c.regions && c.regions.length ? c.regions.length : 0));
     parts.push('t' + (c.types && c.types.length ? c.types.length : 0));
     parts.push('c' + (c.conferences && c.conferences.length ? c.conferences.length : 0));
+    if (c.duplex && c.duplex.length) parts.push('d' + c.duplex.length);
+    if (c.tones && c.tones.length) parts.push('o' + c.tones.length);
     parts.push('q' + (c.q ? '1' : '0'));
     if (anchor) {
       parts.push('near:' + (anchor.kind === 'gps' ? 'gps' : 'station'));
@@ -97,6 +99,9 @@
   };
   window.radiomapGaReportClick = function (callsign) {
     gaSend('radiomap_report_click', { callsign: String(callsign || '').slice(0, 32) });
+  };
+  window.radiomapGaFreqLookup = function (khz) {
+    gaSend('radiomap_freq_lookup', { khz: khz });
   };
   /** Nunca enviar el punto: puede ser la casa de quien consulta. */
   window.radiomapGaCoveragePoint = function (source) {

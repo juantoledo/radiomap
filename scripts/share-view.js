@@ -49,6 +49,8 @@
     (c.conferences || []).forEach(function (x) {
       if (x) p.append('conference', x);
     });
+    (c.duplex || []).forEach(function (d) { p.append('duplex', d); });
+    (c.tones || []).forEach(function (t) { p.append('tone', t); });
 
     var nm = typeof getNearMeLocation === 'function' ? getNearMeLocation() : null;
     if (nm && typeof nm.lat === 'number' && typeof nm.lon === 'number') {
