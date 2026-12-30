@@ -8,6 +8,8 @@
     if (document.body && document.body.classList.contains('page-map')) return 'map';
     if (document.body && document.body.classList.contains('page-propagacion')) return 'propagacion';
     if (document.body && document.body.classList.contains('page-stats')) return 'stats';
+    if (document.body && document.body.classList.contains('page-station')) return 'station';
+    if (document.body && document.body.classList.contains('page-region')) return 'region';
     return 'other';
   }
 

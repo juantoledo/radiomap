@@ -188,6 +188,26 @@
     return r.lat.toFixed(5) + ', ' + r.lon.toFixed(5);
   }
 
+  /** Carpeta de la ficha estática; igual a `slugify` en build-station-pages.py. */
+  function stationPageSlug(signal) {
+    return String(signal || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  /** Ficha indexable (sólo radioaficionados de Chile; se genera en deploy con build-station-pages.py) o ''. */
+  function stationPageUrl(r) {
+    if (r._isUser || r.country !== 'CL' || text(r.serviceType)) return '';
+    return 'estacion/' + stationPageSlug(r.signal) + '/';
+  }
+
+  function actionsHtml(r) {
+    var page = stationPageUrl(r);
+    return page
+      ? '<div class="sd-actions"><a class="sd-action" href="' + page + '">' +
+        '<span class="material-symbols-outlined" aria-hidden="true">info</span> Ficha</a></div>'
+      : '';
+  }
+
   /**
    * Cuerpo del detalle: baldosas RF + secciones. Lo vacío no se dibuja.
    * @param {object} r node
@@ -216,7 +236,7 @@
         textItem('Otorga', r.otorga) + textItem('Vence', r.vence)) +
       section('notes', shown(r.notes) ? 'Notas' : 'Etiquetas', notes);
 
-    return buildStationRfHtml(r) + (sections ? '<div class="sd-sections">' + sections + '</div>' : '');
+    return buildStationRfHtml(r) + (sections ? '<div class="sd-sections">' + sections + '</div>' : '') + actionsHtml(r);
   }
 
   var api = {
@@ -226,7 +246,9 @@
     buildStationRfHtml: buildStationRfHtml,
     buildStationRfInlineHtml: buildStationRfInlineHtml,
     buildStationBadgesHtml: buildStationBadgesHtml,
-    buildStationDetailHtml: buildStationDetailHtml
+    buildStationDetailHtml: buildStationDetailHtml,
+    stationPageSlug: stationPageSlug,
+    stationPageUrl: stationPageUrl
   };
   Object.keys(api).forEach(function (name) { root[name] = api[name]; });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

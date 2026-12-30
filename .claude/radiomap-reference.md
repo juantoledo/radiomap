@@ -62,6 +62,17 @@ Generated at deploy by `scripts/build-freq-api.py`, never committed. Contract (s
 | `api/v1/index.json` | `version`, `generated`, `units` (`kHz`), `shortwaveSeason`, `counts`, `freqs` (sorted int kHz) |
 | `api/v1/freq/{kHz}.json` | `kHz`, `version`, `stations` (NODES matched on rx or tx, whitelist `STATION_FIELDS`), `shortwave` (expanded EiBi entries) |
 
+## Generated pages
+
+| Path | Content |
+|------|---------|
+| `/repetidoras/` | Chile overview: all regions with counts |
+| `/repetidoras/{region}/` | Region table (`redes-nacionales` for `NACIONAL`) |
+| `/estacion/{slug}/` | One page per `signal`; rows with the same slug share it |
+| `/sitemap.xml` | Fixed + generated pages; `lastmod` from `git blame` of the CSV (omitted in shallow clones) |
+
+Built at deploy by `scripts/build-station-pages.py`, never committed.
+
 ## Propagation docs
 
 - **User-facing:** [`propagacion.html`](../propagacion.html) (deployed as `/propagacion.html`). **Contributors:** [`data/propagation/README.md`](../data/propagation/README.md) (Signal-Server, SRTM/OpenTopography citation pointer, experimental note).
@@ -103,6 +114,7 @@ Generated at deploy by `scripts/build-freq-api.py`, never committed. Contract (s
 | Build / test frequency API | `python scripts/build-freq-api.py` (→ `api/v1/`) · `python scripts/ci/test_freq_api.py` |
 | Test search | `node scripts/ci/test_search.js` |
 | Icon list of the pages | `python scripts/ci/test_icons.py [--fix]` |
-| Build the published folder | `python scripts/ci/package-site.py` (→ `_site/`, run after `build-freq-api.py`) |
+| Build / test region and station pages | `python scripts/build-station-pages.py` · `python scripts/ci/test_station_pages.py` |
+| Build the published folder | `python scripts/ci/package-site.py` (→ `_site/`, run after `build-freq-api.py` and `build-station-pages.py`) |
 | Local HTTP server | `./scripts/serve.sh [PORT]` (default `8080`) |
 | Regenerate exporters | `python scripts/generate-exporter-mapper.py` — rewrites `exporter/*/mapper.js` and `exporter/registry.js` from each format's `reference.csv`; see [`scripts/exporter/README.md`](../scripts/exporter/README.md) for how to add a new format |

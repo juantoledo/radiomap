@@ -60,6 +60,7 @@ curl -s https://www.radiomap.cl/api/v1/freq/146730.json | jq '.stations[].signal
 ## Desarrollo local
 
 ```bash
+python scripts/build-station-pages.py   # opcional: páginas por región y por estación
 python -m http.server 8080
 # Abre http://localhost:8080/
 ```

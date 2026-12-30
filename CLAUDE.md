@@ -22,6 +22,7 @@ Scopes: `scripts/*.js`, `data/*`, `css/theme.css`, `*.html`, `.github/workflows/
 12. **Publicación (`_site/`)** — Pages sirve sólo lo que copia [`scripts/ci/package-site.py`](scripts/ci/package-site.py) (lista de permitidos `ALLOWED`; falla sobre 900 MB o si un enlace local no existe). Un tipo de archivo o carpeta nueva **no se publica** hasta agregarlo ahí. Los `.ppm` de propagación quedan en el repo, no en el sitio.
 13. **Buscador** — La coincidencia de texto está en [`scripts/search-match.js`](scripts/search-match.js) (sin acentos, coma decimal, todas las palabras en cualquier orden). Tests: `node scripts/ci/test_search.js`.
 14. **Íconos** — Material Symbols se pide sólo con los íconos en uso (`icon_names=` en las 4 páginas). Al usar uno nuevo: `python scripts/ci/test_icons.py --fix`; si no, se ve como texto.
+15. **Fichas y regiones (SEO)** — [`scripts/build-station-pages.py`](scripts/build-station-pages.py) genera en deploy `/repetidoras/`, `/repetidoras/{region}/`, `/estacion/{slug}/` y `sitemap.xml` (todo en `.gitignore`; correrlo en local para que funcionen esos enlaces). La cabecera y el `<head>` salen de `propagacion.html`: si cambia su estructura, el build falla. **Sólo Chile**: no publicar fichas de Argentina sin resolver las de particulares. Los nodos Echolink van sin coordenadas. Una región nueva se agrega a `REGIONS`. El slug está duplicado en `stationPageSlug` (`station-detail-ui.js`); `python scripts/ci/test_station_pages.py` comprueba que coincidan.
 
 ## Stack and layout
 
@@ -67,7 +68,7 @@ Shared URL / filtros / "cerca de mí" / export: [`scripts/share-view.js`](script
 
 ## GA4 analytics
 
-Measurement ID is in [`index.html`](index.html) / [`lista.html`](lista.html) / [`propagacion.html`](propagacion.html) / [`estadisticas.html`](estadisticas.html). Custom events are sent from [`scripts/analytics.js`](scripts/analytics.js). `page_type` is derived from the `<body>` class: `page-map`→`map`, `page-list`→`list`, `page-propagacion`→`propagacion`, `page-stats`→`stats`, anything else→`other`.
+Measurement ID is in [`index.html`](index.html) / [`lista.html`](lista.html) / [`propagacion.html`](propagacion.html) / [`estadisticas.html`](estadisticas.html). Custom events are sent from [`scripts/analytics.js`](scripts/analytics.js). `page_type` is derived from the `<body>` class: `page-map`→`map`, `page-list`→`list`, `page-propagacion`→`propagacion`, `page-stats`→`stats`, `page-station`→`station` and `page-region`→`region` (generated pages), anything else→`other`.
 
 **Reports to pin or bookmark** (built-in dimensions, no code): Page path and query string, engagement rate, average engagement time, session default channel group, country/region, device category.
 

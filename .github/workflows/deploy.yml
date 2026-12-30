@@ -98,6 +98,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0 # sitemap.xml: fecha del último cambio de cada estación
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build data.js from CSV
@@ -122,10 +123,16 @@ jobs:
           python scripts/ci/test_freq_api.py
           python scripts/build-freq-api.py
 
+      - name: Build region and station pages, sitemap.xml
+        run: |
+          python scripts/ci/test_station_pages.py
+          python scripts/build-station-pages.py
+
       - name: Inject cache-busting version into HTML
         run: |
           V=$(grep "const VERSION" data/data.js | sed "s/.*'\([^']*\)'.*/\1/")
           sed -i "s|__VERSION__|${V}|g" *.html
+          find repetidoras estacion -name '*.html' -exec sed -i "s|__VERSION__|${V}|g" {} +
 
       - name: Package site (only published files)
         run: python scripts/ci/package-site.py --out _site

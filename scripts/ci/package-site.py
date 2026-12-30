@@ -23,7 +23,7 @@ ALLOWED = (
     "css/**/*.css", "images/**/*", "scripts/*.js", "scripts/exporter/**/*.js",
     "data/data.js", "data/comunas.js", "data/shortwave.js",
     "data/propagation/*/*.png", "data/propagation/*/*.pgw", "data/propagation/*/*.dcf",
-    "api/v1/**/*.json",
+    "api/v1/**/*.json", "repetidoras/**/*.html", "estacion/**/*.html",
 )
 # Archivos que pide el JavaScript (el control de enlaces sólo lee HTML y CSS)
 REQUIRED = ("data/shortwave.js", "api/v1/index.json", "robots.txt", "sitemap.xml", "CNAME")
