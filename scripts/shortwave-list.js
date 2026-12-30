@@ -288,7 +288,7 @@
     }).catch(function (err) {
       on = false;
       if (window.console) console.error(err);
-      alert('No se pudieron cargar los datos de onda corta. Intente nuevamente.');
+      radiomapToast('No se pudieron cargar los datos de onda corta. Intente nuevamente.', { error: true });
     }).then(function () {
       if (btn) btn.disabled = false;
       syncButton();

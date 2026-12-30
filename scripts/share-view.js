@@ -49,6 +49,8 @@
     (c.conferences || []).forEach(function (x) {
       if (x) p.append('conference', x);
     });
+    (c.duplex || []).forEach(function (d) { p.append('duplex', d); });
+    (c.tones || []).forEach(function (t) { p.append('tone', t); });
 
     var nm = typeof getNearMeLocation === 'function' ? getNearMeLocation() : null;
     if (nm && typeof nm.lat === 'number' && typeof nm.lon === 'number') {
@@ -138,7 +140,7 @@
     var u = url != null ? String(url) : '';
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(u).then(function () {
-        alert('Enlace copiado al portapapeles.');
+        radiomapToast('Enlace copiado al portapapeles.');
         if (onMethod) onMethod('clipboard');
       }).catch(function () {
         window.prompt('Copia este enlace:', u);

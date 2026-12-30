@@ -1745,6 +1745,9 @@ html[data-theme="light"] .btn-toggle-propagation[aria-pressed="true"] {
   border: 1px solid var(--border);
   border-radius: 8px;
 }
+button.rf-tile { font: inherit; text-align: left; color: inherit; cursor: copy; }
+button.rf-tile:hover { border-color: var(--accent); }
+button.rf-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .rf-tile__label {
   font-size: var(--fs-xxs);
   font-weight: 700;
@@ -1989,6 +1992,7 @@ html[data-theme="light"] .btn-toggle-propagation[aria-pressed="true"] {
   text-overflow: ellipsis;
 }
 .neighbor-details { grid-column: 2 / -1; line-height: 1.3; }
+.neighbor-note { grid-column: 2 / -1; font-size: var(--fs-xxs); color: var(--text-dim); }
 .neighbor-more { font-size: var(--fs-xs); }
 .neighbor-dist {
   font-family: var(--font-mono);
@@ -3128,6 +3132,8 @@ body.page-map .map-empty-overlay .no-results--guided {
 .help-modal-preview__cap a {
   font-weight: 600;
 }
+
+.help-modal-body .help-section > p.help-tour-row:last-of-type { margin: 4px 0 14px; }
 
 /* ── Coach marks (primer uso, mapa + lista) ───────────────────────────────── */
 .radiomap-coach {
@@ -5525,6 +5531,100 @@ body.page-list .global-subgroup .rpt-table thead tr { background: var(--surface)
 
 /* GLOBAL-only sub-tables ≤900px: tarjetas — ver «Tarjetas ≤900px» (bloque compartido con la lista). */
 
+/* Botones flotantes del mapa: cobertura en un punto, seguir mi ubicación */
+.map-float-tools {
+  position: absolute;
+  right: 12px;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px)); /* sobre la atribución */
+  z-index: 640; /* bajo el panel lateral y el de ruta */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+@media (min-width: 769px) {
+  .map-float-tools { bottom: 52px; } /* el pie de página tapa el borde inferior del mapa */
+}
+.map-float-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-bright);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+.map-float-btn[hidden] { display: none; }
+.map-float-btn .material-symbols-outlined { font-size: 20px; color: var(--accent); }
+.map-float-btn:hover { background: var(--surface2); }
+.map-float-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.map-float-btn[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.map-float-btn[aria-pressed="true"] .material-symbols-outlined { color: inherit; }
+.coverage-pick-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+.coverage-pick-hint[hidden], .coverage-pick-hint [hidden] { display: none; }
+.coverage-pin.leaflet-div-icon {
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--accent2);
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.5);
+}
+.coverage-summary { margin: 0; font-size: var(--fs-base); line-height: 1.4; color: var(--text-bright); }
+.sidebar-body .coverage-hint { margin: 6px 0 8px; font-size: var(--fs-xs); }
+.coverage-hint a { color: var(--accent); }
+.coverage-level { font-weight: 600; }
+.coverage-level--strong { color: var(--green); }
+.coverage-level--good { color: var(--permit-soon); }
+.coverage-level--weak { color: var(--permit-expired); }
+
+/* Aviso breve (radiomapToast en utils.js) */
+.radiomap-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 14000; /* sobre los diálogos; bajo la pantalla de inicio */
+  max-width: min(420px, calc(100vw - 32px));
+  width: max-content;
+  padding: 10px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--text-bright);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+.radiomap-toast--open { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.radiomap-toast--error { border-color: var(--permit-expired); }
+@media (prefers-reduced-motion: reduce) { .radiomap-toast { transition: none; } }
+
 /* Route panel — left sidebar on desktop, bottom sheet on mobile */
 #route-panel {
   position: absolute;
@@ -5662,8 +5762,8 @@ body.page-list .global-subgroup .rpt-table thead tr { background: var(--surface)
 }
 
 /* Cursor when picking on map */
-#map.route-pick-cursor,
-#map.route-pick-cursor .leaflet-container { cursor: crosshair !important; }
+#map.map-picking,
+#map.map-picking .leaflet-interactive { cursor: crosshair !important; }
 
 /* Corridor slider */
 .route-corridor-row { display: flex; flex-direction: column; gap: 3px; }
@@ -5717,6 +5817,11 @@ body.page-list .global-subgroup .rpt-table thead tr { background: var(--surface)
 }
 .route-btn--ghost:hover { border-color: var(--text-dim); color: var(--text); }
 
+.route-results { padding-top: 8px; border-top: 1px solid var(--border); }
+.route-results__summary { margin: 0 0 4px; font-size: var(--fs-xs); color: var(--text); }
+.route-results__hidden { color: var(--text-dim); }
+.route-results__empty { margin: 8px 0; font-size: var(--fs-xs); line-height: 1.45; color: var(--text-dim); }
+
 
 /* Leaflet route markers — .leaflet-div-icon is always prepended by Leaflet */
 .leaflet-div-icon.route-pin {
@@ -5741,9 +5846,6 @@ html[data-theme="light"] .leaflet-div-icon.route-pin--to   { background: rgba(18
 html[data-theme="light"] #route-panel {
   box-shadow: 4px 0 24px rgba(0,0,0,0.14);
 }
-html[data-theme="light"] .route-results__summary {
-  background: #f0f4f8;
-}
 
 /* Mobile */
 @media (max-width: 768px) {
@@ -5754,12 +5856,14 @@ html[data-theme="light"] .route-results__summary {
     bottom: 0;
     width: 100%;
     max-width: 100%;
-    max-height: 72vh;
+    max-height: 56vh; /* deja ver la ruta sobre el panel */
     border-radius: 14px 14px 0 0;
     border-right: none;
     border-top: 1px solid var(--border);
     box-shadow: 0 -6px 24px rgba(0,0,0,0.35);
   }
+  /* El detalle de una estación de la ruta ocupa el mismo lugar; el panel vuelve al cerrarlo. */
+  body.map-sidebar-open #route-panel { display: none; }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -7112,3 +7216,56 @@ body.page-list .sw-zone__filters {
   #shortwave-panel-host.sw-panel { right: 6px; left: 6px; bottom: 24px; width: auto; padding: 8px 10px; }
   .sw-panel__note { display: none; }
 }
+
+/* ── «¿Qué escuché?» (freq-lookup.js) y filtro Tono ─────────────────────── */
+.freq-lookup-chip {
+  flex: 1 1 100%;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  text-align: left;
+  cursor: pointer;
+}
+.freq-lookup-chip[hidden] { display: none; }
+.freq-lookup-chip--empty { display: block; width: 100%; margin-bottom: 14px; }
+.freq-lookup-chip strong { color: var(--text-bright); }
+.freq-lookup-chip:hover { border-color: var(--text-bright); }
+.freq-lookup-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#freq-lookup-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(460px, calc(100vw - 24px));
+  height: fit-content;
+  max-height: min(80dvh, calc(100dvh - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: hidden auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+}
+#freq-lookup-dialog::backdrop { background: rgba(0,0,0,0.6); }
+.freq-lookup__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.freq-lookup__head h2 { margin: 0; font-family: var(--font-display); font-size: var(--fs-md); color: var(--text-bright); }
+.freq-lookup__body { padding: 4px 16px 16px; }
+.freq-lookup__hint { margin: 0 0 4px; font-size: var(--fs-xxs); line-height: 1.45; color: var(--text-dim); }
+.freq-lookup__sw { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); line-height: 1.5; color: var(--text-bright); }
+#filter-tone { flex-direction: row; flex-wrap: wrap; }

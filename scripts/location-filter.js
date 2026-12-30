@@ -100,6 +100,8 @@ function getDistanceFilterAnchor() {
   if (g && typeof g.lat === 'number' && typeof g.lon === 'number' && !isNaN(g.lat) && !isNaN(g.lon)) {
     return { lat: g.lat, lon: g.lon, kind: 'gps' };
   }
+  // Con una ruta calculada, el corredor ya limita la zona: elegir una estación no debe ocultar el resto del camino.
+  if (window.__radiomapRouteFilterIdxs instanceof Set) return null;
   if (typeof window.__radiomapRadiusReference === 'function') {
     var live = window.__radiomapRadiusReference();
     if (live && typeof live.lat === 'number' && typeof live.lon === 'number' && !isNaN(live.lat) && !isNaN(live.lon)) {
@@ -170,11 +172,42 @@ function populateScopedFilterOptions() {
   if (confList) {
     conferences.sortedNames.forEach(function (c) { addOption(confList, c, conferences.colors[c] || '#888888'); });
   }
+  var toneList = document.getElementById('filter-tone');
+  if (toneList) {
+    var tones = {};
+    NODES.forEach(function (r) {
+      var t = radiomapCountry.isInCountryScope(r) ? toneFilterValue(r) : '';
+      if (t && t !== TONE_NONE) tones[t] = true;
+    });
+    Object.keys(tones).sort(function (a, b) {
+      return isNaN(a) || isNaN(b) ? (isNaN(a) ? 1 : 0) - (isNaN(b) ? 1 : 0) || a.localeCompare(b) : a - b;
+    }).forEach(function (t) { addOption(toneList, t); });
+  }
   return conferences;
 }
 window.populateScopedFilterOptions = populateScopedFilterOptions;
 
-const FILTER_LIST_IDS = ['filter-banda', 'filter-region', 'filter-type', 'filter-conference'];
+const FILTER_LIST_IDS = ['filter-banda', 'filter-region', 'filter-type', 'filter-conference', 'filter-duplex', 'filter-tone'];
+
+/** Valor de «Sin tono» en #filter-tone y en la URL (tone=none). */
+const TONE_NONE = 'none';
+
+/**
+ * Valor de una estación para el filtro Tono: «77.0» y «77» son el mismo; TONE_NONE sin tono; '' si no aplica
+ * (AM/FM y ATC no usan subtono).
+ */
+function toneFilterValue(r) {
+  if (r.serviceType === 'broadcast' || r.serviceType === 'atc') return '';
+  if (!hasStationFieldValue(r.tono)) return TONE_NONE;
+  var t = String(r.tono).trim().replace(',', '.');
+  return isNaN(Number(t)) ? t.toUpperCase() : String(Number(t));
+}
+
+/** ¿Hay algún criterio que justifique abrir los grupos plegados? (la región ya es un grupo) */
+function criteriaNarrowsList(c) {
+  return !!(c.q || c.bandas.length || c.types.length || c.conferences.length || c.duplex.length || c.tones.length);
+}
+window.criteriaNarrowsList = criteriaNarrowsList;
 
 function haversine(la1, lo1, la2, lo2) {
   const R = 6371;
@@ -449,6 +482,8 @@ function buildUnifiedFilterSummaryText() {
         if (v === 'broadcast') return 'AM/FM Broadcast';
         if (v === 'radioclub') return 'Radioclubes';
       }
+      if (listId === 'filter-duplex') return v === 'simplex' ? 'Símplex' : 'Dúplex';
+      if (listId === 'filter-tone') return v === TONE_NONE ? 'Sin tono' : 'Tono ' + v;
       return v;
     }
     return vals.length + ' ' + multiWord;
@@ -463,6 +498,10 @@ function buildUnifiedFilterSummaryText() {
   if (t) bits.push(t);
   var c = part('filter-conference', 'conferencias');
   if (c) bits.push(c);
+  var d = part('filter-duplex', 'modos');
+  if (d) bits.push(d);
+  var tone = part('filter-tone', 'tonos');
+  if (tone) bits.push(tone);
   if (!bits.length) return 'Sin Filtros';
   if (bits.length <= 2) return bits.join(' · ');
   return bits.length + ' criterios activos';
@@ -533,13 +572,15 @@ function saveFilterState() {
   try {
     const search = document.getElementById('search');
     const state = {
-      v: 6,
+      v: 7,
       country: radiomapCountry.getActiveCountry(),
       search: search ? search.value || '' : '',
       bandas: getCheckedFilterValues(getFilterCheckboxListEl('filter-banda')),
       regions: getCheckedFilterValues(getFilterCheckboxListEl('filter-region')),
       types: getCheckedFilterValues(getFilterCheckboxListEl('filter-type')),
       conferences: getCheckedFilterValues(getFilterCheckboxListEl('filter-conference')),
+      duplex: getCheckedFilterValues(getFilterCheckboxListEl('filter-duplex')),
+      tones: getCheckedFilterValues(getFilterCheckboxListEl('filter-tone')),
       favoritesOnly: isFavoritesOnly(),
       nearMe: !!getNearMeLocation(),
       nearMeRadiusKm: getNearMeRadiusKm(),
@@ -578,6 +619,8 @@ function loadFilterState() {
         if (ecLegacy) conferences = [ecLegacy];
       }
       setCheckedFilterValues('filter-conference', conferences);
+      setCheckedFilterValues('filter-duplex', parseMultiParam(params, 'duplex'));
+      setCheckedFilterValues('filter-tone', parseMultiParam(params, 'tone'));
 
       if (params.has('near')) {
         var near = params.get('near');
@@ -612,7 +655,7 @@ function loadFilterState() {
       var s = sessionStorage.getItem('ra-filter-state');
       if (!s) return;
       var parsed = JSON.parse(s);
-      if (!(parsed.v >= 2 && parsed.v <= 6)) return;
+      if (!(parsed.v >= 2 && parsed.v <= 7)) return;
       if (parsed.v < 6) {
         // Antes de los países todo era Chile, y las redes nacionales estaban en GLOBAL.
         parsed.country = 'CL';
@@ -622,6 +665,7 @@ function loadFilterState() {
         // Cambió el país: región, conferencia y distancia eran de otro; el resto se conserva.
         parsed.regions = [];
         parsed.conferences = [];
+        parsed.tones = [];
         parsed.nearMe = false;
         parsed.radiusRefSignal = null;
       }
@@ -630,6 +674,8 @@ function loadFilterState() {
       setCheckedFilterValues('filter-region', parsed.regions || []);
       setCheckedFilterValues('filter-type', parsed.types || []);
       setCheckedFilterValues('filter-conference', parsed.conferences || []);
+      setCheckedFilterValues('filter-duplex', parsed.duplex || []);
+      setCheckedFilterValues('filter-tone', parsed.tones || []);
       setFavoritesOnly(parsed.favoritesOnly);
       if (parsed.v >= 3 && parsed.nearMe === false) {
         clearNearMeLocation();
@@ -660,6 +706,7 @@ function clearAllFilters() {
     updateNearMeButtonState();
     saveFilterState();
     updateFilterMultiselectSummaries();
+    document.dispatchEvent(new CustomEvent('radiomap:filters-cleared'));
     try {
       if (window.location.search) {
         var path = window.location.pathname || '/';
@@ -688,10 +735,12 @@ function getFilterCriteria() {
       regions: getCheckedFilterValues(getFilterCheckboxListEl('filter-region')),
       types: getCheckedFilterValues(getFilterCheckboxListEl('filter-type')),
       conferences: getCheckedFilterValues(getFilterCheckboxListEl('filter-conference')),
+      duplex: getCheckedFilterValues(getFilterCheckboxListEl('filter-duplex')),
+      tones: getCheckedFilterValues(getFilterCheckboxListEl('filter-tone')),
       favoritesOnly: isFavoritesOnly()
     };
   } catch (e) {
-    return { q: '', tokens: [], comunaCentroid: null, bandas: [], regions: [], types: [], conferences: [], favoritesOnly: false };
+    return { q: '', tokens: [], comunaCentroid: null, bandas: [], regions: [], types: [], conferences: [], duplex: [], tones: [], favoritesOnly: false };
   }
 }
 
@@ -733,6 +782,8 @@ function nodeMatchesFilterCriteria(r, c, distAnchor) {
     var conf = (r.conference || '').trim();
     if (!conf || c.conferences.indexOf(conf) < 0) return false;
   }
+  if (c.duplex && c.duplex.length && c.duplex.indexOf(stationRfModel(r).kind) < 0) return false;
+  if (c.tones && c.tones.length && c.tones.indexOf(toneFilterValue(r)) < 0) return false;
   if (c.q) {
     if (!radiomapSearch.nodeMatchesTokens(r, c.tokens || radiomapSearch.searchTokens(c.q))) {
       var cc = c.comunaCentroid;
@@ -791,6 +842,8 @@ function getExportFilterCriteria() {
     regions: c.regions,
     types: c.types,
     conferences: c.conferences,
+    duplex: c.duplex,
+    tones: c.tones,
     favoritesOnly: c.favoritesOnly
   };
 }
@@ -802,7 +855,7 @@ function getActiveFilterFlags() {
     var anchor = typeof getDistanceFilterAnchor === 'function' ? getDistanceFilterAnchor() : null;
     return {
       hasSearch: !!c.q,
-      hasFilters: !!(c.bandas.length || c.regions.length || c.types.length || c.conferences.length),
+      hasFilters: !!(c.bandas.length || c.regions.length || c.types.length || c.conferences.length || c.duplex.length || c.tones.length),
       favoritesOnly: c.favoritesOnly,
       // «Solo favoritas» no aplica la distancia a la estación elegida, sólo «Cerca de mí».
       hasNear: !!anchor && !(c.favoritesOnly && anchor.kind === 'station')
@@ -818,13 +871,14 @@ function buildGuidedEmptyStateHtml() {
   if (f.hasSearch) hints.push('Borra o acorta el texto en el campo de búsqueda.');
   if (f.favoritesOnly && !radiomapFavorites.count()) hints.push('Aún no tienes favoritas: abre una estación y toca «Favorita».');
   else if (f.favoritesOnly) hints.push('Desactiva «Solo favoritas» en los filtros, o cambia de país si tus favoritas son de otro.');
-  if (f.hasFilters) hints.push('Relaja los filtros: banda, región, tipo (Echolink / DMR / radioclub) o conferencia.');
+  if (f.hasFilters) hints.push('Relaja los filtros: banda, región, tipo (Echolink / DMR / radioclub), modo, conferencia o tono.');
   if (f.hasNear) hints.push('Desactiva el filtro por distancia (ubicación o estación de referencia), o amplía el radio (hasta ' + NEAR_ME_RADIUS_MAX_KM + ' km).');
   if (hints.length === 0) hints.push('Amplía la búsqueda o quita filtros.');
   var items = hints.map(function (h) { return '<li>' + h + '</li>'; }).join('');
   return '<div class="no-results no-results--guided" role="status">' +
     '<p class="no-results-title">Sin resultados</p>' +
     '<p class="no-results-lead">Ninguna estación coincide con estos criterios.</p>' +
+    (typeof window.radiomapFreqOfferButtonHtml === 'function' ? window.radiomapFreqOfferButtonHtml() : '') +
     '<ul class="no-results-list">' + items + '</ul>' +
     '<button type="button" class="btn-clear-filters no-results-cta" onclick="clearAllFilters()">' +
     '<span class="material-symbols-outlined" aria-hidden="true">filter_alt_off</span> Limpiar filtros</button>' +

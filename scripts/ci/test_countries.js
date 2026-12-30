@@ -57,6 +57,8 @@ check('prioridad: URL → señal → enlace antiguo → sesión → guardado →
   assert.strictEqual(opens('?country=ar', 'CL', 'CL'), 'AR');
   assert.strictEqual(opens('?country=ALL', 'CL', 'CL'), 'all');
   assert.strictEqual(opens('?country=CL&signal=LU1M'), 'CL');
+  assert.strictEqual(opens('?tone=123', 'AR', 'AR'), 'CL');
+  assert.strictEqual(opens('?duplex=simplex', 'AR', 'AR'), 'CL');
   assert.strictEqual(opens('?signal=LU1M', 'CL', 'CL'), 'AR');
   assert.strictEqual(opens('?signal=CB%209', 'AR', 'AR'), 'CL');
   assert.strictEqual(opens('?banda=VHF', 'AR', 'AR'), 'CL');

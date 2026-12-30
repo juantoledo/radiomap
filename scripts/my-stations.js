@@ -769,7 +769,7 @@
     },
     exportCSV: function () {
       var stored = loadFromStorage().filter(function (r) { return r.serviceType !== 'broadcast'; });
-      if (!stored.length) { alert('No tienes estaciones propias guardadas.'); return; }
+      if (!stored.length) { radiomapToast('No tienes estaciones propias guardadas.', { error: true }); return; }
       if (typeof exportRepeatersCSV === 'function') exportRepeatersCSV(stored, { myStations: true });
       clearPendingExport();
     },

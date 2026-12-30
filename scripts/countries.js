@@ -21,7 +21,7 @@
   var FALLBACK_COLOR = '#5e35b1';
 
   /** Parámetros que hacen de una URL un enlace compartido (`country` aparte: por sí solo no toca los filtros). */
-  var SHARE_PARAM_KEYS = ['search', 'banda', 'region', 'echolink', 'echolinkConference', 'type', 'conference', 'near', 'nearRadius', 'mlat', 'mlon', 'zoom', 'mode', 'signal', 'sb', 'prop', 'nosb', 'sw'];
+  var SHARE_PARAM_KEYS = ['search', 'banda', 'region', 'echolink', 'echolinkConference', 'type', 'conference', 'duplex', 'tone', 'near', 'nearRadius', 'mlat', 'mlon', 'zoom', 'mode', 'signal', 'sb', 'prop', 'nosb', 'sw'];
 
   function registry() {
     return typeof COUNTRIES !== 'undefined' && COUNTRIES ? COUNTRIES : {};

@@ -1,8 +1,9 @@
 /**
  * Route Planner — "Repetidores en ruta"
  * Uses OSRM (open-source routing, no API key) and Nominatim (geocoding).
- * Depends on globals: NODES, radiomapCountry, haversine, escapeHtml, escapeAttr, buildStationRfInlineHtml (from earlier scripts).
- * Hooks into map.js via window.__radiomapLeafletMap and window.__radiomapMapClickHook.
+ * Depends on globals: NODES, radiomapCountry, haversine, escapeHtml, radiomapToast, buildStationRfInlineHtml, buildStationRowHtml.
+ * Hooks into map.js via window.__radiomapLeafletMap, radiomapStartPick (elegir un punto),
+ * __radiomapRouteFilterIdxs (estaciones del corredor) y radiomapFilterListeners (redibujar la lista).
  */
 (function () {
   'use strict';
@@ -19,48 +20,46 @@
   var toPoint     = null;   // { lat, lon, name }
   var routeCoords = null;   // [[lon, lat], ...] from OSRM
   var routeDistM  = 0;      // route length in metres
-  var routeStations = null; // [{ node, distKm, posKm }, ...]
+  var routeDurS   = 0;      // driving time in seconds
+  var routeNodes  = null;   // [{ node, distKm, posKm }, ...] hasta MAX_CORRIDOR_KM, en orden de recorrido
   var corridorKm  = 30;
-  var routeLayers = null;   // Leaflet LayerGroup
+  var routeLayers = null;   // Leaflet LayerGroup: trazado, inicio y fin
+  var stationLayer = null;  // Leaflet LayerGroup: estaciones del corredor que pasan los filtros
   var fromPin     = null;   // standalone Leaflet marker for the from point
   var toPin       = null;   // standalone Leaflet marker for the to point
   var loading     = false;
 
+  var MAX_CORRIDOR_KM = 80; // máximo de #route-corridor
+
   // ── Geometry ───────────────────────────────────────────────────
 
-  /** Perpendicular distance (km) from point P to segment AB. */
-  function ptSegDistKm(plat, plon, alat, alon, blat, blon) {
-    var dx = blon - alon, dy = blat - alat;
-    var lenSq = dx * dx + dy * dy;
-    if (lenSq < 1e-14) return haversine(plat, plon, alat, alon);
-    var t = ((plon - alon) * dx + (plat - alat) * dy) / lenSq;
-    t = Math.max(0, Math.min(1, t));
-    return haversine(plat, plon, alat + t * dy, alon + t * dx);
-  }
-
-  /** Minimum distance (km) from point to any segment of polyline. */
-  function minDistToPolyline(lat, lon, coords) {
-    var best = Infinity;
+  /** Distance (km) to the polyline and cumulative km along it to the nearest projection of the point. */
+  function projectOnRoute(lat, lon, coords, cumKm) {
+    var best = Infinity, bestPos = 0;
+    // Grados → km aproximados: buscar el tramo más cercano sin trigonometría y medir con haversine sólo ése.
+    var kx = Math.cos(lat * Math.PI / 180);
+    var bestSeg = 0, bestT = 0;
     for (var i = 0; i < coords.length - 1; i++) {
-      var d = ptSegDistKm(lat, lon, coords[i][1], coords[i][0], coords[i + 1][1], coords[i + 1][0]);
-      if (d < best) best = d;
-    }
-    return best;
-  }
-
-  /** Cumulative km along route to the nearest projection of the point. */
-  function posAlongRoute(lat, lon, coords) {
-    var best = Infinity, bestPos = 0, cum = 0;
-    for (var i = 0; i < coords.length - 1; i++) {
-      var segLen = haversine(coords[i][1], coords[i][0], coords[i + 1][1], coords[i + 1][0]);
-      var dx = coords[i + 1][0] - coords[i][0], dy = coords[i + 1][1] - coords[i][1];
+      var ax = (coords[i][0] - lon) * kx, ay = coords[i][1] - lat;
+      var dx = (coords[i + 1][0] - coords[i][0]) * kx, dy = coords[i + 1][1] - coords[i][1];
       var lenSq = dx * dx + dy * dy;
-      var t = lenSq < 1e-14 ? 0 : Math.max(0, Math.min(1, ((lon - coords[i][0]) * dx + (lat - coords[i][1]) * dy) / lenSq));
-      var d = haversine(lat, lon, coords[i][1] + t * dy, coords[i][0] + t * dx);
-      if (d < best) { best = d; bestPos = cum + t * segLen; }
-      cum += segLen;
+      var t = lenSq < 1e-14 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lenSq));
+      var px = ax + t * dx, py = ay + t * dy;
+      var d = px * px + py * py;
+      if (d < best) { best = d; bestSeg = i; bestT = t; }
     }
-    return bestPos;
+    var a = coords[bestSeg], b = coords[bestSeg + 1];
+    bestPos = cumKm[bestSeg] + bestT * (cumKm[bestSeg + 1] - cumKm[bestSeg]);
+    return { distKm: haversine(lat, lon, a[1] + bestT * (b[1] - a[1]), a[0] + bestT * (b[0] - a[0])), posKm: bestPos };
+  }
+
+  /** Km acumulados en cada vértice del trazado. */
+  function cumulativeKm(coords) {
+    var cum = [0];
+    for (var i = 1; i < coords.length; i++) {
+      cum.push(cum[i - 1] + haversine(coords[i - 1][1], coords[i - 1][0], coords[i][1], coords[i][0]));
+    }
+    return cum;
   }
 
   // ── API ────────────────────────────────────────────────────────
@@ -138,23 +137,68 @@
 
   // ── Filter ────────────────────────────────────────────────────
 
-  function filterStationsInCorridor(coords) {
-    var nodes = (typeof NODES !== 'undefined' ? NODES : []);
+  /** Una vez por ruta: el control de corredor sólo filtra este resultado. */
+  function stationsAlongRoute(coords) {
+    var cum = cumulativeKm(coords);
     var results = [];
-    nodes.forEach(function (node) {
-      if (node.lat == null || node.lon == null
-        || typeof node.lat !== 'number' || typeof node.lon !== 'number') return;
+    NODES.forEach(function (node) {
+      if (typeof node.lat !== 'number' || typeof node.lon !== 'number') return;
       if (node.serviceType === 'broadcast' || !radiomapCountry.isInCountryScope(node)) return;
-      var dist = minDistToPolyline(node.lat, node.lon, coords);
-      if (dist > corridorKm) return;
-      results.push({
-        node: node,
-        distKm: Math.round(dist * 10) / 10,
-        posKm: Math.round(posAlongRoute(node.lat, node.lon, coords)),
-      });
+      var p = projectOnRoute(node.lat, node.lon, coords, cum);
+      if (p.distKm <= MAX_CORRIDOR_KM) results.push({ node: node, distKm: p.distKm, posKm: p.posKm });
     });
-    results.sort(function (a, b) { return a.posKm - b.posKm; });
-    return results;
+    return results.sort(function (a, b) { return a.posKm - b.posKm; });
+  }
+
+  /** Limita el mapa a las estaciones del corredor; applyFilters llama luego a renderStations. */
+  function applyCorridor() {
+    if (!routeNodes) return;
+    window.__radiomapRouteFilterIdxs = new Set(routeNodes.filter(function (s) {
+      return s.distKm <= corridorKm;
+    }).map(function (s) { return s.node._idx; }));
+    window.applyFilters({ skipFitBounds: true });
+  }
+
+  function durationText(seconds) {
+    var min = Math.round(seconds / 60);
+    var h = Math.floor(min / 60);
+    return h ? h + ' h ' + (min % 60) + ' min' : min + ' min';
+  }
+
+  /** Lista y círculos del corredor que además pasan los filtros activos, en orden de recorrido. */
+  function renderStations(visibleSet) {
+    var m = getLeafletMap();
+    if (stationLayer && m) m.removeLayer(stationLayer);
+    stationLayer = null;
+    var box = document.getElementById('route-results');
+    if (!box || !m || !routeNodes) return;
+    var shown = routeNodes.filter(function (s) { return visibleSet.has(s.node._idx); });
+    var inCorridor = window.__radiomapRouteFilterIdxs.size;
+    var hidden = inCorridor - shown.length;
+
+    stationLayer = L.layerGroup(shown.map(function (s) {
+      return L.circleMarker([s.node.lat, s.node.lon], {
+        radius: 8, color: '#00d4ff', weight: 2, fillColor: '#00d4ff', fillOpacity: 0.25, interactive: true
+      }).bindTooltip(
+        '<div class="rpt-tooltip-inner">' + escapeHtml(s.node.signal) + '<br>' + buildStationRfInlineHtml(s.node) +
+        '<br><span class="rpt-tooltip-meta">' + Math.round(s.posKm) + ' km desde inicio</span></div>',
+        { sticky: true, className: 'rpt-tooltip' }
+      ).on('click', function () { window.selectRepeater(s.node._idx, 'route_planner'); });
+    })).addTo(m);
+
+    var html = '<p class="route-results__summary"><strong>' + Math.round(routeDistM / 1000) + ' km · ' + durationText(routeDurS) + '</strong> · ' +
+      shown.length + (shown.length === 1 ? ' estación' : ' estaciones') +
+      (hidden ? ' <span class="route-results__hidden">(' + hidden + ' más sin los filtros)</span>' : '') + '</p>';
+    if (!inCorridor) {
+      html += '<p class="route-results__empty">No hay estaciones a menos de ' + corridorKm + ' km de la ruta. Amplía el corredor.</p>';
+    } else if (!shown.length) {
+      html += '<p class="route-results__empty">Los filtros activos ocultan todas las estaciones de la ruta.</p>';
+    }
+    box.innerHTML = html + shown.map(function (s) {
+      var d = s.distKm < 10 ? s.distKm.toFixed(1).replace('.', ',') : String(Math.round(s.distKm));
+      return buildStationRowHtml(s.node, { dist: 'km ' + Math.round(s.posKm), note: 'a ' + d + ' km de la ruta', from: 'route_planner' });
+    }).join('');
+    box.hidden = false;
   }
 
   // ── Map layers ─────────────────────────────────────────────────
@@ -224,35 +268,32 @@
     });
     toPin = toMarker;
 
-    var stationCircles = (routeStations || []).map(function (s) {
-      return L.circleMarker([s.node.lat, s.node.lon], {
-        radius: 8,
-        color: '#00d4ff',
-        weight: 2,
-        fillColor: '#00d4ff',
-        fillOpacity: 0.25,
-        interactive: true,
-      }).bindTooltip(
-        '<div class="rpt-tooltip-inner">' + escapeHtml(s.node.signal) + '<br>'
-        + buildStationRfInlineHtml(s.node)
-        + '<br><span class="rpt-tooltip-meta">' + s.posKm + ' km desde inicio</span></div>',
-        { sticky: true, className: 'rpt-tooltip' }
-      ).on('click', function () {
-        var idx = (typeof NODES !== 'undefined' ? NODES : []).indexOf(s.node);
-        if (idx >= 0 && typeof window.selectRepeater === 'function') window.selectRepeater(idx, 'route_planner');
-      });
-    });
+    routeLayers = L.layerGroup([polyline, fromMarker, toMarker]).addTo(m);
+    fitRoute(polyline.getBounds());
+  }
 
-    routeLayers = L.layerGroup([polyline, fromMarker, toMarker].concat(stationCircles)).addTo(m);
-    m.fitBounds(polyline.getBounds(), { paddingTopLeft: [8, 8], paddingBottomRight: [8, 8], maxZoom: 13 });
+  /** Encuadra la ruta en la parte del mapa que no tapan la barra ni el panel (abajo en el teléfono, a la izquierda si no). */
+  function fitRoute(bounds) {
+    var m = getLeafletMap();
+    var panel = document.getElementById('route-panel');
+    var narrow = window.innerWidth <= 768;
+    m.fitBounds(bounds, {
+      paddingTopLeft: [narrow ? 16 : panel.offsetWidth + 16, getToolbarHeight() + 16],
+      paddingBottomRight: [16, narrow ? panel.offsetHeight + 16 : 16],
+      maxZoom: 13
+    });
   }
 
   // ── Pick mode ──────────────────────────────────────────────────
 
   function setPickMode(mode) {
+    if (mode) radiomapStartPick(handleMapClick, function () { syncPickUi(null); });
+    else if (pickMode) radiomapEndPick();
+    syncPickUi(mode);
+  }
+
+  function syncPickUi(mode) {
     pickMode = mode;
-    var mapEl = document.getElementById('map');
-    if (mapEl) mapEl.classList.toggle('route-pick-cursor', !!mode);
     var hint = document.getElementById('route-pick-hint');
     if (hint) {
       if (mode) {
@@ -270,7 +311,7 @@
     if (btnTo)   btnTo.setAttribute('aria-pressed', mode === 'to'   ? 'true' : 'false');
   }
 
-  /** Called by map.js click hook. */
+  /** map.js lo llama con el punto tocado mientras se elige inicio o destino. */
   function handleMapClick(lat, lon) {
     if (!pickMode) return;
     if (!radiomapCountry.isPointInScope(lat, lon)) {
@@ -312,8 +353,6 @@
     });
   }
 
-  window.__radiomapMapClickHook = handleMapClick;
-
   // ── Resolve points (geocode if text only) ─────────────────────
 
   function resolvePoint(which, callback) {
@@ -346,23 +385,27 @@
     btn.textContent = on ? 'Calculando…' : 'Calcular ruta';
   }
 
+  function fail(err) {
+    setLoading(false);
+    radiomapToast(err.message, { error: true });
+  }
+
   function calculate() {
     if (loading) return;
     setLoading(true);
 
     resolvePoint('from', function (err, from) {
-      if (err) { setLoading(false); alert(err.message); return; }
+      if (err) { fail(err); return; }
       resolvePoint('to', function (err2, to) {
-        if (err2) { setLoading(false); alert(err2.message); return; }
+        if (err2) { fail(err2); return; }
         fetchRoute(from, to, function (err3, result) {
+          if (err3) { fail(err3); return; }
           setLoading(false);
-          if (err3) { alert(err3.message); return; }
-          routeCoords    = result.coords;
-          routeDistM     = result.distanceM;
-          routeStations  = filterStationsInCorridor(routeCoords);
-          // Narrow the map to route stations only
-          window.__radiomapRouteFilterSignals = new Set(routeStations.map(function (s) { return s.node.signal; }));
-          if (typeof window.applyFilters === 'function') window.applyFilters();
+          routeCoords = result.coords;
+          routeDistM  = result.distanceM;
+          routeDurS   = result.durationS;
+          routeNodes  = stationsAlongRoute(routeCoords);
+          applyCorridor(); // antes de encuadrar: la lista cambia el alto del panel
           drawRoute();
         });
       });
@@ -372,13 +415,20 @@
   // ── Clear ────────────────────────────────────────────────────
 
   function clearAll() {
-    fromPoint = toPoint = routeCoords = routeStations = null;
-    routeDistM = 0;
+    fromPoint = toPoint = routeCoords = routeNodes = null;
+    routeDistM = routeDurS = 0;
     setPickMode(null);
     clearLayers();
+    var m = getLeafletMap();
+    if (stationLayer && m) m.removeLayer(stationLayer);
+    stationLayer = null;
+    var box = document.getElementById('route-results');
+    if (box) { box.innerHTML = ''; box.hidden = true; }
     // Restore all map markers
-    window.__radiomapRouteFilterSignals = null;
-    if (typeof window.applyFilters === 'function') window.applyFilters();
+    if (window.__radiomapRouteFilterIdxs) {
+      window.__radiomapRouteFilterIdxs = null;
+      window.applyFilters();
+    }
     var ids = ['route-from', 'route-to'];
     ids.forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
     var corridorEl = document.getElementById('route-corridor');
@@ -408,9 +458,6 @@
     panel.setAttribute('aria-hidden', 'false');
     window.__radiomapRoutePanelOpen = true;
     if (typeof window.closeSidebar === 'function') window.closeSidebar();
-    // Hard-hide sidebar immediately so its slide-out animation doesn't bleed behind route panel
-    var sb = document.getElementById('sidebar');
-    if (sb) sb.style.display = 'none';
     var btn = document.getElementById('btn-route-toggle');
     if (btn) btn.setAttribute('aria-pressed', 'true');
     var fromInput = document.getElementById('route-from');
@@ -423,25 +470,22 @@
     panel.setAttribute('hidden', '');
     panel.setAttribute('aria-hidden', 'true');
     window.__radiomapRoutePanelOpen = false;
-    // Restore sidebar visibility
-    var sb = document.getElementById('sidebar');
-    if (sb) sb.style.display = '';
     var btn = document.getElementById('btn-route-toggle');
     if (btn) btn.setAttribute('aria-pressed', 'false');
     clearAll();
-    window.__radiomapMapClickHook = null;
   }
 
   // ── Wire ──────────────────────────────────────────────────────
 
   function wire() {
+    var applyCorridorSoon = debounce(applyCorridor, 80);
+    window.radiomapFilterListeners.push(renderStations);
     var btnToggle = document.getElementById('btn-route-toggle');
     if (btnToggle) {
       btnToggle.addEventListener('click', function () {
         var panel = document.getElementById('route-panel');
         if (!panel || panel.hidden) {
           openPanel();
-          window.__radiomapMapClickHook = handleMapClick;
         } else {
           closePanel();
         }
@@ -471,6 +515,7 @@
       corridorEl.addEventListener('input', function () {
         corridorKm = parseInt(this.value, 10);
         if (corridorValEl) corridorValEl.textContent = corridorKm + ' km';
+        applyCorridorSoon();
       });
     }
 

@@ -364,8 +364,7 @@
 
   /** GLOBAL zone (CB, FRS, international channels): grouped/collapsible instead of the standard region table, mirroring scripts/map.js's Global panel. */
   function buildGlobalZoneHtml(rows) {
-    var c = typeof getFilterCriteria === 'function' ? getFilterCriteria() : { q: '', bandas: [], types: [], conferences: [] };
-    var isFiltering = !!c.q || (c.bandas && c.bandas.length) || (c.types && c.types.length) || (c.conferences && c.conferences.length);
+    var isFiltering = criteriaNarrowsList(getFilterCriteria());
     var byGroup = {};
     sortBySignal(rows).forEach(function (r) {
       var g = classifyGlobalStation(r);
@@ -430,8 +429,7 @@
       return `<summary class="global-group__summary"><span class="zone-badge" style="border-color: ${color}; color: ${color}">${escapeHtml(reg)}</span><span class="zone-count"><span>${count}</span> estaci${count !== 1 ? 'ones' : 'ón'}</span></summary>`;
     }
 
-    const regionFilterCriteria = typeof getFilterCriteria === 'function' ? getFilterCriteria() : { q: '', bandas: [], types: [], conferences: [] };
-    const regionIsFiltering = !!regionFilterCriteria.q || (regionFilterCriteria.bandas && regionFilterCriteria.bandas.length) || (regionFilterCriteria.types && regionFilterCriteria.types.length) || (regionFilterCriteria.conferences && regionFilterCriteria.conferences.length);
+    const regionIsFiltering = criteriaNarrowsList(getFilterCriteria());
 
     /** Con todos los países, cada bloque de regiones lleva el nombre de su país. */
     const showCountryHeads = radiomapCountry.isAllCountries();
@@ -543,7 +541,7 @@
       return;
     }
     if (!navigator.geolocation) {
-      alert('Tu navegador no soporta geolocalización.');
+      radiomapToast('Tu navegador no soporta geolocalización.', { error: true });
       return;
     }
     const btn = document.getElementById('btn-nearme');
@@ -558,7 +556,7 @@
       },
       function () {
         if (btn) btn.disabled = false;
-        alert('No se pudo obtener tu ubicación. Verifica que el permiso esté concedido.');
+        radiomapToast('No se pudo obtener tu ubicación. Verifica que el permiso esté concedido.', { error: true });
       }
     );
   }
@@ -723,12 +721,8 @@
           render(getFiltered());
           if (typeof window.radiomapGaScheduleFilterApply === 'function') window.radiomapGaScheduleFilterApply();
         };
+    // Sin 'change': se dispara al salir del campo y volvía a dibujar la lista en medio de un clic, que se perdía.
     searchEl.addEventListener('input', debouncedSearch);
-    searchEl.addEventListener('change', function () {
-      if (typeof saveFilterState === 'function') saveFilterState();
-      render(getFiltered());
-      if (typeof window.radiomapGaScheduleFilterApply === 'function') window.radiomapGaScheduleFilterApply();
-    });
 
     function isListOverlayOpen() {
       const help = document.getElementById('help-overlay');
@@ -933,6 +927,7 @@
   };
 
   /** Re-render completo con los filtros actuales (lo usa shortwave-list.js al activar/desactivar onda corta). */
+  window.radiomapOpenStationDetail = openStationDetail;
   window.radiomapListRender = function () {
     render(getFiltered());
   };

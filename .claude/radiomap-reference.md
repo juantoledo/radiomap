@@ -36,6 +36,8 @@ Implemented in [`scripts/share-view.js`](../scripts/share-view.js) (build) and [
 | `region` | Repeatable or comma-separated → region filters (of the active country). Without `country`, `GLOBAL` also selects `NACIONAL` (older links) |
 | `type` | Repeatable or comma-separated; filter types (e.g. echolink, dmr, radioclub) |
 | `conference` | Repeatable or comma-separated |
+| `duplex` | Repeatable or comma-separated: `duplex`, `simplex` |
+| `tone` | Repeatable or comma-separated tones in Hz, compared as numbers (`77` = `77.0`); `none` = no tone |
 | `echolink` | Legacy: `only` / `no` maps to type filters if `type` absent |
 | `echolinkConference` | Legacy single conference if `conference` absent |
 | `near` | `lat,lon` (decimal) for "cerca de mí" anchor. Shared links round it to 2 decimals (~1 km) for privacy |
@@ -83,6 +85,12 @@ Built at deploy by `scripts/build-station-pages.py`, never committed.
 |------|------|
 | `map.js` | Leaflet map, sidebar, neighbors, tooltips |
 | `list.js` | Lista table, detail, mobile cards |
+| `route-planner.js` | Route panel: geocoding, corridor, ordered station list (`stationsAlongRoute`); `window.__radiomapRouteFilterIdxs` limits the map to the corridor |
+| `coverage-point.js` | «¿Qué llega aquí?» (map): pick a point, read `data/coverage/`, list the stations that reach it |
+| `follow-me.js` | «Seguir» (map): live position while «Cerca de mí» is active |
+| `freq-match.js` | Pure: read a frequency from text and find the closest stations / shortwave entries |
+| `freq-lookup.js` | «¿Escuchaste …?» chip under `#search` and its dialog (map and list) |
+| `geo-tools.js` | Pure `window.radiomapGeo`: bearing, compass label, Maidenhead locator, directions URL |
 | `dmr-ui.js` | DMR chips / blocks in shared UI |
 | `station-display.js` | Field visibility / empty helpers |
 | `station-detail-ui.js` | Shared station detail (map sidebar + list dialog): RX/TX/tone tiles (`stationRfModel`, `buildStationRfHtml`), compact RF line (`buildStationRfInlineHtml`), badges and sections; AM in kHz |
@@ -98,7 +106,7 @@ Built at deploy by `scripts/build-station-pages.py`, never committed.
 | `help.js` | Help overlay, focus trap |
 | `splash.js` | Start screen of the map, once per visit; blocking in `<head>`; `radiomapAfterSplash(fn)` for anything that opens on load |
 | `theme.js` | Theme toggle / persistence |
-| `utils.js` | Shared helpers |
+| `utils.js` | Shared helpers; `radiomapToast`, `radiomapCopyText` |
 | `csv-to-datajs.py` | CSV → `data/data.js` |
 | `shortwave-live.js` | Onda corta: lógica pura «al aire ahora» (horario, días, temporada, validez) sobre `SHORTWAVE`, emisiones de la próxima hora (`upcomingEntries`), bandas (`bandOf`, `bandLabel`), grupos de zona objetivo (`targetGroupOf`) y formatos (`slotLabel`, `langLabel`, `clockLabel`); exporta `window.radiomapShortwaveLive` (y `module.exports` para Node) |
 | `shortwave-loader.js` | Onda corta: carga diferida de `data/shortwave.js` y hora de evaluación (`?swnow=`); `window.radiomapShortwaveLoader`, compartido por mapa y lista |
@@ -115,11 +123,14 @@ Built at deploy by `scripts/build-station-pages.py`, never committed.
 | Regenerate `data.js` + `shortwave.js` | `./scripts/sync-data.sh` |
 | Test EiBi mapper | `python scripts/ci/test_eibi_mapper.py` |
 | Build / test frequency API | `python scripts/build-freq-api.py` (→ `api/v1/`) · `python scripts/ci/test_freq_api.py` |
+| Build / test coverage tiles | `python scripts/build-coverage-tiles.py` (→ `data/coverage/`) · `python scripts/ci/test_coverage_tiles.py` (need Pillow) · `node scripts/ci/test_coverage_point.js` |
+| Test frequency lookup | `node scripts/ci/test_freq_match.js` |
+| Test bearing, locator, directions | `node scripts/ci/test_geo_tools.js` |
 | Test search | `node scripts/ci/test_search.js` |
 | Test favorites, report email, permit badge | `node scripts/ci/test_station_actions.js` |
 | Test when the start screen shows | `node scripts/ci/test_splash.js` |
 | Icon list of the pages | `python scripts/ci/test_icons.py [--fix]` |
 | Build / test region and station pages | `python scripts/build-station-pages.py` · `python scripts/ci/test_station_pages.py` |
-| Build the published folder | `python scripts/ci/package-site.py` (→ `_site/`, run after `build-freq-api.py` and `build-station-pages.py`) |
+| Build the published folder | `python scripts/ci/package-site.py` (→ `_site/`, run after `build-freq-api.py`, `build-coverage-tiles.py` and `build-station-pages.py`) |
 | Local HTTP server | `./scripts/serve.sh [PORT]` (default `8080`) |
 | Regenerate exporters | `python scripts/generate-exporter-mapper.py` — rewrites `exporter/*/mapper.js` and `exporter/registry.js` from each format's `reference.csv`; see [`scripts/exporter/README.md`](../scripts/exporter/README.md) for how to add a new format |

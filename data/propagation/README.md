@@ -41,4 +41,6 @@ Tras añadir o cambiar archivos bajo `data/propagation/`, ejecutar desde la raí
 python scripts/csv-to-datajs.py
 ```
 
+«¿Qué llega aquí?» usa una versión liviana de estos rasters, `data/coverage/`, que el deploy genera (en local: `python scripts/build-coverage-tiles.py`, requiere Pillow). Si el raster está centrado a más de 3 km de las coordenadas del CSV, la estación se omite y el script lo avisa.
+
 Servir por HTTP (p. ej. `./scripts/serve.sh`), no `file://`.

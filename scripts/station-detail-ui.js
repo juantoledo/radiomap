@@ -2,9 +2,10 @@
  * Shared station detail: RX / TX / tone tiles, header badges and grouped sections.
  * Used by the map sidebar (map.js) and the list dialog (list.js); the inline RF line is also used by
  * marker tooltips, nearby nodes, «Mis estaciones» and the route planner.
- * Requires (at call time): utils.js (escapeHtml), station-display.js (hasStationFieldValue,
+ * Requires (at call time): utils.js (escapeHtml, radiomapCopyText), station-display.js (hasStationFieldValue,
  * formatStationLabelsHtml), station-service-icons.js (getStationServiceType, stationServiceBadgeHtml),
- * dmr-ui.js (buildDmrDetailHtml); optional: favorites.js, station-report.js (action buttons).
+ * dmr-ui.js (buildDmrDetailHtml), geo-tools.js (locator, rumbo, cómo llegar); optional: favorites.js,
+ * station-report.js (action buttons), location-filter.js («Desde ti» con «Cerca de mí»).
  * Tests: node scripts/ci/test_station_rf.js
  */
 (function (root) {
@@ -109,7 +110,8 @@
     return '<div class="rf-tiles-wrap"><div class="' + cls + '" role="group" aria-label="Frecuencias">' +
       tiles.map(function (t) {
         var isOffset = t.key === 'tx' && t.note;
-        return '<div class="rf-tile rf-tile--' + t.key + '">' +
+        var copyLabel = 'Copiar ' + t.label + ' ' + t.value;
+        return '<button type="button" class="rf-tile rf-tile--' + t.key + ' js-copy" data-copy="' + esc(t.value) + '" title="' + esc(copyLabel) + '">' +
           '<span class="rf-tile__label">' + esc(t.label) + '</span>' +
           '<span class="rf-tile__value">' + esc(t.value) + '</span>' +
           (t.unit || t.note
@@ -118,7 +120,7 @@
                 ? ' <span class="rf-tile__note"' + (isOffset ? ' title="Desfase TX respecto de RX"' : '') + '>' + esc(t.note) + '</span>'
                 : '') + '</span>'
             : '') +
-          '</div>';
+          '</button>';
       }).join('') + '</div></div>';
   }
 
@@ -135,6 +137,34 @@
         (suffix ? ' <span class="rf-inline__label">' + esc(suffix) + '</span>' : '') +
         '</span>';
     }).join(' ') + '</span>';
+  }
+
+  /** Señal de la fila: Echolink «e», DMR «d», ícono del servicio o punto, con el color de la región. */
+  function rowDotHtml(r) {
+    var color = root.radiomapCountry.regionColor(r);
+    if (r.isEcholink) return '<div class="neighbor-echolink" style="background:' + color + '" title="Echolink">e</div>';
+    if (r.isDMR) return '<div class="neighbor-dmr" style="background:' + color + '" title="DMR"><span class="neighbor-dmr-letter" aria-hidden="true">d</span></div>';
+    return root.stationServiceNeighborDotHtml(r, color) || '<div class="neighbor-dot" style="background:' + color + '"></div>';
+  }
+
+  /**
+   * Fila compacta de estación: nodos cercanos, ruta, cobertura en un punto y «¿Qué escuché?».
+   * Quien la usa escucha clics y teclas sobre `.neighbor-row[data-idx]`.
+   * @param {object} r node
+   * @param {{dist: string, club?: string, note?: string, noteClass?: string, selected?: boolean, from?: string}} opts textos sin
+   *   escapar; `from` es la interacción que se informa a GA
+   */
+  function buildStationRowHtml(r, opts) {
+    var name = r.signal + (opts.selected ? ' (este)' : '');
+    var meta = [opts.club || r.nombre, r.comuna].map(text).filter(Boolean).join(' · ');
+    var rf = buildStationRfInlineHtml(r);
+    return '<div class="neighbor-row' + (opts.selected ? ' neighbor-selected' : '') + '" tabindex="0" role="button" data-idx="' + r._idx + '" data-from="' + esc(opts.from || 'neighbor') + '">' +
+      rowDotHtml(r) +
+      '<div class="neighbor-main"><span class="neighbor-signal">' + esc(name) + '</span>' +
+      (meta ? '<div class="neighbor-meta" title="' + esc(meta) + '">' + esc(meta) + '</div>' : '') +
+      (rf ? '<div class="neighbor-details">' + rf + '</div>' : '') +
+      (opts.note ? '<div class="neighbor-note ' + esc(opts.noteClass || '') + '">' + esc(opts.note) + '</div>' : '') +
+      '</div><span class="neighbor-dist">' + esc(opts.dist) + '</span></div>';
   }
 
   /**
@@ -193,6 +223,20 @@
     return r.lat.toFixed(5) + ', ' + r.lon.toFixed(5);
   }
 
+  function locatorText(r) {
+    var geo = root.radiomapGeo;
+    return geo && geo.hasCoords(r) ? geo.maidenhead(r.lat, r.lon) : '';
+  }
+
+  /** «42 km · 135° SE (norte verdadero)» desde «Cerca de mí»; '' si no está activo. */
+  function fromHereText(r) {
+    var here = typeof root.getNearMeLocation === 'function' ? root.getNearMeLocation() : null;
+    var geo = root.radiomapGeo;
+    if (!geo || !geo.hasCoords(here) || !geo.hasCoords(r)) return '';
+    var deg = geo.bearingDeg(here.lat, here.lon, r.lat, r.lon);
+    return Math.round(root.haversine(here.lat, here.lon, r.lat, r.lon)) + ' km · ' + deg + '° ' + geo.compassLabel(deg) + ' (norte verdadero)';
+  }
+
   /** Carpeta de la ficha estática; igual a `slugify` en build-station-pages.py. */
   function stationPageSlug(signal) {
     return String(signal || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -210,7 +254,9 @@
     var page = stationPageUrl(r);
     var favorites = root.radiomapFavorites;
     var report = root.radiomapStationReport;
+    var directions = root.radiomapGeo ? root.radiomapGeo.directionsUrl(r) : '';
     var buttons = (favorites ? favorites.buttonHtml(r.signal) : '') +
+      (directions ? '<a class="sd-action" href="' + esc(directions) + '" target="_blank" rel="noopener noreferrer" title="Abrir la ruta en Google Maps"><span class="material-symbols-outlined" aria-hidden="true">directions</span> Cómo llegar</a>' : '') +
       (page ? '<a class="sd-action" href="' + page + '"><span class="material-symbols-outlined" aria-hidden="true">info</span> Ficha</a>' : '') +
       (report ? report.linkHtml(r) : '');
     return buttons ? '<div class="sd-footer"><div class="sd-actions">' + buttons + '</div>' + (report ? report.hintHtml(r) : '') + '</div>' : '';
@@ -237,7 +283,8 @@
       section('digital', 'Digital', digitalHtml(r, context)) +
       listSection('place', 'Lugar',
         textItem(labels.localityLabel, r.comuna) + textItem('Ubicación', r.ubicacion) +
-        textItem(labels.regionLabel, r.region) + countryItem + textItem('Lat / Lon', coordsText(r))) +
+        textItem(labels.regionLabel, r.region) + countryItem + textItem('Lat / Lon', coordsText(r)) +
+        textItem('Locator', locatorText(r)) + textItem('Desde ti', fromHereText(r))) +
       listSection('gear', 'Equipo',
         textItem('Potencia', r.potencia, ' W') + textItem('Ganancia', r.ganancia, ' dBi')) +
       listSection('license', 'Licencia',
@@ -247,12 +294,22 @@
     return buildStationRfHtml(r) + (sections ? '<div class="sd-sections">' + sections + '</div>' : '') + actionsHtml(r);
   }
 
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', function (e) {
+      var tile = e.target.closest ? e.target.closest('.js-copy') : null;
+      if (!tile) return;
+      var value = tile.getAttribute('data-copy');
+      root.radiomapCopyText(value, 'Copiado: ' + value);
+    });
+  }
+
   var api = {
     bandaClass: bandaClass,
     stationFreqUnit: stationFreqUnit,
     stationRfModel: stationRfModel,
     buildStationRfHtml: buildStationRfHtml,
     buildStationRfInlineHtml: buildStationRfInlineHtml,
+    buildStationRowHtml: buildStationRowHtml,
     buildStationBadgesHtml: buildStationBadgesHtml,
     buildStationDetailHtml: buildStationDetailHtml,
     stationPageSlug: stationPageSlug,

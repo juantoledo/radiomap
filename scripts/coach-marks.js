@@ -1,55 +1,71 @@
 /**
- * Coach marks (primer uso): tour por controles clave en mapa y lista.
- * localStorage radiomapCoachMarksV1 = '1' al terminar u omitir.
- * window.radiomapReplayCoachMarks() — volver a mostrar el tour (p. ej. consola o ayuda futura).
+ * Coach marks: tour por controles clave en mapa y lista. Se muestra una vez por navegador.
+ * localStorage radiomapCoachMarksV2 = '1' al terminar u omitir; subir la versión sólo si todos deben verlo de nuevo.
+ * window.radiomapReplayCoachMarks() — volver a mostrar el tour («Ver el tour» en la ayuda, help.js).
  */
 (function () {
-  var STORAGE_KEY = 'radiomapCoachMarksV1';
+  var STORAGE_KEY = 'radiomapCoachMarksV2';
+  var OLD_STORAGE_KEY = 'radiomapCoachMarksV1';
 
-  var steps = [
+  /**
+   * selector: si calza con varios elementos, se resaltan juntos los visibles.
+   * bodyList: texto para la lista, cuando no es el mismo que en el mapa.
+   * Un paso cuyo control no está a la vista se omite (y no cuenta en «Paso X de N»).
+   */
+  var allSteps = [
     {
       selector: '.header-nav.header-view-switch',
-      title: 'Mapa y lista',
+      title: 'Mapa, Lista y Stats',
       body:
-        'Con este interruptor cambias entre el mapa interactivo y el listado por región. El color activo recuerda VHF (mapa) y UHF (lista).',
+        'Las mismas estaciones, vistas en el mapa o en un listado por región. Stats muestra los totales en gráficos.',
     },
     {
-      selector: '.header-map-tools',
-      title: 'Acciones del encabezado',
-      body:
-        'Cambia el tema visual (☽/☀), abre la ayuda, comparte un enlace con los filtros activos, importa o exporta estaciones en CSV, y gestiona Mis Estaciones. En pantallas chicas parte de estas opciones se encuentra en el menú ☰.',
+      selector: '.country-switch',
+      title: 'País',
+      body: 'Elige Chile, Argentina, Perú o todos los países.',
     },
     {
-      selector: '#btn-my-stations',
-      title: 'Mis Estaciones',
-      body:
-        'Agrega, edita y elimina tus propias estaciones. Se guardan en el navegador — exporta el CSV para no perderlas. Los datos ingresados son responsabilidad del operador.',
-    },
-    {
-      selector: '.map-controls-search-row',
+      // En escritorio la fila es display: contents (sin caja propia): buscador y barra de filtros.
+      selector: '.map-controls-search-row, .search-wrap, .filter-dropdown__summary--unified',
       title: 'Búsqueda y filtros',
       body:
-        'Busca por señal, club, comuna o frecuencias. El icono de afinación abre los filtros (banda, región, tipo, red) — en móvil se abren en un panel inferior.',
+        'Busca por señal, club o comuna. ¿Escuchaste algo y no sabes qué es? Escribe la frecuencia aproximada, por ejemplo 146,735, y verás las estaciones más cercanas en frecuencia. En los filtros también puedes elegir tono y dúplex o símplex.',
     },
     {
       selector: '#btn-nearme',
       title: 'Cerca de mí',
       body:
-        'Filtra estaciones por distancia desde tu ubicación (o desde una estación de referencia en el mapa). Puedes ajustar el radio en el bloque de contadores debajo de la barra.',
+        'Muestra las estaciones a tu alrededor, en el radio que elijas. Al activarlo aparece «Seguir», que actualiza las distancias mientras te mueves.',
+      bodyList: 'Muestra las estaciones a tu alrededor, en el radio que elijas, con su distancia.',
     },
     {
       selector: '#btn-route-toggle',
       title: 'Ruta',
       body:
-        'Ingresa origen y destino (texto o clic en el mapa) y ajusta el corredor; el mapa resalta las estaciones dentro del trayecto aplicando los filtros activos.',
+        'Indica origen y destino para ver las estaciones en el orden en que las encontrarás. Ajusta el corredor para incluir estaciones más lejos del camino.',
     },
     {
-      selector: '#btn-global-toggle',
-      title: 'Estaciones globales',
+      selector: '#btn-coverage-point',
+      title: '¿Qué llega aquí?',
       body:
-        'Muestra redes HF, banda ciudadana (CB) y frecuencias de encuentro internacional — estaciones sin ubicación fija, agrupadas por categoría. Respeta la búsqueda y los filtros activos.',
+        'Toca este botón y luego un punto del mapa para ver qué estaciones llegarían ahí. Es una estimación, y solo incluye estaciones con mapa de propagación.',
+    },
+    {
+      selector: '#btn-global-toggle, #btn-broadcast-toggle, #btn-shortwave-toggle',
+      title: 'Más para escuchar',
+      body:
+        'Agrega frecuencias globales (HF, banda ciudadana y encuentro internacional), radios AM/FM y emisoras de onda corta que estarían al aire ahora.',
+      bodyList: 'Agrega a la lista radios AM/FM y emisoras de onda corta que estarían al aire ahora.',
+    },
+    {
+      selector: '.header-map-tools',
+      title: 'Compartir, CSV y Mis Estaciones',
+      body:
+        'Comparte un enlace con tus filtros, importa o exporta en CSV y agrega tus propias estaciones. Se guardan solo en este navegador: expórtalas para no perderlas. Puedes repetir este tour desde la ayuda; en pantallas chicas está en el menú ☰.',
     },
   ];
+  /** Los pasos disponibles al empezar el tour. */
+  var steps = [];
 
   function pageOk() {
     var b = document.body;
@@ -72,10 +88,6 @@
 
   function reducedMotion() {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
-
-  function qs(sel) {
-    return document.querySelector(sel);
   }
 
   var root = null;
@@ -112,22 +124,49 @@
   }
 
   function isTargetVisible(el) {
-    if (!el) return false;
     var rect = el.getBoundingClientRect();
-    if (rect.width < 2 && rect.height < 2) return false;
-    var st = window.getComputedStyle(el);
-    if (st.display === 'none' || st.visibility === 'hidden') return false;
-    return true;
+    if (rect.width < 2 || rect.height < 2) return false;
+    return window.getComputedStyle(el).visibility !== 'hidden';
+  }
+
+  /** Hay un panel abierto encima (p. ej. el de la estación sobre los botones del mapa). */
+  function isCovered(el) {
+    var rect = el.getBoundingClientRect();
+    var top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    if (!top || top.closest('#help-overlay, #splash')) return false; // la ayuda y el inicio aún se están desvaneciendo
+    return !top.contains(el) && !el.contains(top);
+  }
+
+  function targets(step) {
+    return Array.prototype.filter.call(document.querySelectorAll(step.selector), isTargetVisible);
+  }
+
+  /** Rectángulo que contiene todos los controles del paso; null si ninguno está a la vista. */
+  function targetRect(step) {
+    var rects = targets(step).map(function (el) { return el.getBoundingClientRect(); });
+    if (!rects.length) return null;
+    return {
+      top: Math.min.apply(null, rects.map(function (r) { return r.top; })),
+      left: Math.min.apply(null, rects.map(function (r) { return r.left; })),
+      right: Math.max.apply(null, rects.map(function (r) { return r.right; })),
+      bottom: Math.max.apply(null, rects.map(function (r) { return r.bottom; })),
+    };
+  }
+
+  function availableSteps() {
+    return allSteps.filter(function (step) {
+      var els = targets(step);
+      return els.length > 0 && !els.every(isCovered);
+    });
   }
 
   function layoutStep() {
     var step = steps[stepIndex];
     if (!step) return false;
-    var el = qs(step.selector);
-    if (!isTargetVisible(el)) return false;
+    var rect = targetRect(step);
+    if (!rect) return false;
 
     var pad = 10;
-    var rect = el.getBoundingClientRect();
     var t = Math.max(0, rect.top - pad);
     var l = Math.max(0, rect.left - pad);
     var r = Math.min(window.innerWidth, rect.right + pad);
@@ -160,7 +199,7 @@
     var stepEl = document.getElementById('radiomap-coach-step');
     var btnNext = document.getElementById('radiomap-coach-next');
     if (titleEl) titleEl.textContent = step.title;
-    if (bodyEl) bodyEl.textContent = step.body;
+    if (bodyEl) bodyEl.textContent = (step.bodyList && document.body.classList.contains('page-list')) ? step.bodyList : step.body;
     if (stepEl) stepEl.textContent = 'Paso ' + (stepIndex + 1) + ' de ' + steps.length;
     if (btnNext) {
       btnNext.textContent = stepIndex >= steps.length - 1 ? 'Listo' : 'Siguiente';
@@ -187,7 +226,7 @@
       return;
     }
     stepIndex = i;
-    var el = qs(steps[i].selector);
+    var el = targets(steps[i])[0];
     if (el) {
       el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
     }
@@ -195,7 +234,7 @@
       window.requestAnimationFrame(function () {
         if (!root) return;
         if (stepIndex !== i) return;
-        if (isTargetVisible(qs(steps[i].selector)) && layoutStep()) {
+        if (layoutStep()) {
           var btn = document.getElementById('radiomap-coach-next');
           if (btn) btn.focus();
           return;
@@ -282,7 +321,9 @@
   }
 
   function startTour() {
-    if (!pageOk()) return;
+    if (!pageOk() || root) return; // ya abierto: «Ver el tour» en la ayuda se adelantó al inicio automático
+    steps = availableSteps();
+    if (!steps.length) return;
     prevFocus = document.activeElement;
     buildDom();
     showStepAt(0);
@@ -326,6 +367,9 @@
   }
 
   window.addEventListener('load', function () {
+    try {
+      window.localStorage.removeItem(OLD_STORAGE_KEY);
+    } catch (e) { /* ignore */ }
     if (window.radiomapAfterSplash) window.radiomapAfterSplash(scheduleTour);
     else scheduleTour();
   });

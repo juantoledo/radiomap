@@ -41,6 +41,14 @@ jobs:
         run: |
           if [ -f scripts/build-freq-api.py ]; then python scripts/build-freq-api.py; fi
 
+      - name: Build coverage tiles (tags that include them)
+        run: |
+          if [ -f scripts/build-coverage-tiles.py ]; then
+            python -m venv "$RUNNER_TEMP/pillow"
+            "$RUNNER_TEMP/pillow/bin/pip" install --quiet pillow==12.2.0
+            "$RUNNER_TEMP/pillow/bin/python" scripts/build-coverage-tiles.py
+          fi
+
       - name: Build region and station pages (tags that include them)
         run: |
           if [ -f scripts/build-station-pages.py ]; then python scripts/build-station-pages.py; fi

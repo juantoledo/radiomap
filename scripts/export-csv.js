@@ -1,6 +1,6 @@
 /**
  * CSV export for repeater list — shared by mapa and lista
- * criteria: from getExportFilterCriteria() — { search, nearMe, bandas, regions, types, conferences }
+ * criteria: from getExportFilterCriteria() — { search, nearMe, bandas, regions, types, conferences, duplex, tones }
  */
 function exportRepeatersCSV(rows, criteria) {
   const cols = ['signal', 'nombre', 'banda', 'comuna', 'ubicacion', 'rx', 'tx', 'tono', 'potencia', 'ganancia', 'region', 'vence', 'isEcholink', 'isDMR', 'serviceType', 'conference', 'color', 'slot', 'tg', 'website', 'notes', 'labels', 'country'];
@@ -57,6 +57,8 @@ function buildExportFilename(criteria) {
     conferences.forEach(function (c) {
       if (c) parts.push('conferencia-' + sanitize(c));
     });
+    (criteria.duplex || []).forEach(function (d) { parts.push(d); });
+    (criteria.tones || []).forEach(function (t) { parts.push(t === 'none' ? 'sin-tono' : 'tono-' + sanitize(String(t).replace('.', '-'))); });
     const regions = criteria.regions || (criteria.region ? [criteria.region] : []);
     regions.forEach(function (reg) {
       const r = sanitize(reg);
