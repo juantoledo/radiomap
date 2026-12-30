@@ -5529,6 +5529,69 @@ body.page-list .global-subgroup .rpt-table thead tr { background: var(--surface)
 
 /* GLOBAL-only sub-tables ≤900px: tarjetas — ver «Tarjetas ≤900px» (bloque compartido con la lista). */
 
+/* Botones flotantes del mapa: cobertura en un punto, seguir mi ubicación */
+.map-float-tools {
+  position: absolute;
+  right: 12px;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px)); /* sobre la atribución */
+  z-index: 640; /* bajo el panel lateral y el de ruta */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.map-float-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-bright);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+.map-float-btn[hidden] { display: none; }
+.map-float-btn .material-symbols-outlined { font-size: 20px; color: var(--accent); }
+.map-float-btn:hover { background: var(--surface2); }
+.map-float-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.map-float-btn[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+.map-float-btn[aria-pressed="true"] .material-symbols-outlined { color: inherit; }
+.coverage-pick-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+.coverage-pick-hint[hidden], .coverage-pick-hint [hidden] { display: none; }
+.coverage-pin.leaflet-div-icon {
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--accent2);
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.5);
+}
+.coverage-summary { margin: 0; font-size: var(--fs-base); line-height: 1.4; color: var(--text-bright); }
+.sidebar-body .coverage-hint { margin: 6px 0 8px; font-size: var(--fs-xs); }
+.coverage-hint a { color: var(--accent); }
+.coverage-level { font-weight: 600; }
+.coverage-level--strong { color: var(--green); }
+.coverage-level--good { color: var(--permit-soon); }
+.coverage-level--weak { color: var(--permit-expired); }
+
 /* Aviso breve (radiomapToast en utils.js) */
 .radiomap-toast {
   position: fixed;
@@ -5694,8 +5757,8 @@ body.page-list .global-subgroup .rpt-table thead tr { background: var(--surface)
 }
 
 /* Cursor when picking on map */
-#map.route-pick-cursor,
-#map.route-pick-cursor .leaflet-container { cursor: crosshair !important; }
+#map.map-picking,
+#map.map-picking .leaflet-interactive { cursor: crosshair !important; }
 
 /* Corridor slider */
 .route-corridor-row { display: flex; flex-direction: column; gap: 3px; }

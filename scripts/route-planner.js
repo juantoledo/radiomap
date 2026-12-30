@@ -2,8 +2,8 @@
  * Route Planner — "Repetidores en ruta"
  * Uses OSRM (open-source routing, no API key) and Nominatim (geocoding).
  * Depends on globals: NODES, radiomapCountry, haversine, escapeHtml, radiomapToast, buildStationRfInlineHtml, buildStationRowHtml.
- * Hooks into map.js via window.__radiomapLeafletMap, __radiomapPickHandler (elegir un punto),
- * __radiomapRouteFilterIdxs (estaciones del corredor) y __radiomapOnFiltersApplied (redibujar la lista).
+ * Hooks into map.js via window.__radiomapLeafletMap, radiomapStartPick (elegir un punto),
+ * __radiomapRouteFilterIdxs (estaciones del corredor) y radiomapFilterListeners (redibujar la lista).
  */
 (function () {
   'use strict';
@@ -287,11 +287,13 @@
   // ── Pick mode ──────────────────────────────────────────────────
 
   function setPickMode(mode) {
+    if (mode) radiomapStartPick(handleMapClick, function () { syncPickUi(null); });
+    else if (pickMode) radiomapEndPick();
+    syncPickUi(mode);
+  }
+
+  function syncPickUi(mode) {
     pickMode = mode;
-    if (mode) window.__radiomapPickHandler = handleMapClick;
-    else if (window.__radiomapPickHandler === handleMapClick) window.__radiomapPickHandler = null;
-    var mapEl = document.getElementById('map');
-    if (mapEl) mapEl.classList.toggle('route-pick-cursor', !!mode);
     var hint = document.getElementById('route-pick-hint');
     if (hint) {
       if (mode) {
@@ -477,7 +479,7 @@
 
   function wire() {
     var applyCorridorSoon = debounce(applyCorridor, 80);
-    window.__radiomapOnFiltersApplied = renderStations;
+    window.radiomapFilterListeners.push(renderStations);
     var btnToggle = document.getElementById('btn-route-toggle');
     if (btnToggle) {
       btnToggle.addEventListener('click', function () {

@@ -254,6 +254,27 @@
     });
   }
 
+  /** Elegir un punto del mapa (ruta, cobertura): uno a la vez. El handler decide si sigue; `onEnd` avisa que terminó. */
+  let pick = null;
+  function endPick() {
+    const ended = pick;
+    pick = null;
+    document.getElementById('map').classList.remove('map-picking');
+    if (ended) ended.onEnd();
+  }
+  window.radiomapEndPick = endPick;
+  window.radiomapStartPick = function (handler, onEnd) {
+    endPick();
+    pick = { handler: handler, onEnd: onEnd };
+    document.getElementById('map').classList.add('map-picking');
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && pick) endPick();
+  });
+
+  /** Se llaman con las estaciones visibles cada vez que se aplican los filtros (ruta, cobertura). */
+  window.radiomapFilterListeners = [];
+
   /** Círculo del radio de búsqueda: solo con «Cerca de mí». Con una estación elegida se confundía con su cobertura (el filtro por distancia sigue activo). */
   function syncNearRadiusFilterOverlay() {
     nearRadiusFilterLayer.clearLayers();
@@ -542,27 +563,42 @@
     return best;
   }
 
+  /** Panel lateral de un lugar en vez de una estación («Tu ubicación», cobertura en un punto): { title, sub, html, onClose }. */
+  let pointPanel = null;
+  function showPointPanel(panel) {
+    const isRefresh = !!pointPanel && pointPanel.title === panel.title;
+    pointPanel = panel;
+    if (selectedIdx !== null || getRadiusRefSignal()) {
+      resetPropagationSidebar();
+      selectedIdx = null;
+      clearRadiusRefSignal();
+      applyFilters({ skipFitBounds: true });
+    }
+    const sbSig = document.getElementById('sb-signal');
+    const body = document.getElementById('sb-body');
+    sbSig.classList.remove('sidebar-signal--with-web', 'sidebar-signal--service');
+    sbSig.textContent = panel.title;
+    sbSig.style.color = 'var(--accent)';
+    document.getElementById('sb-club').textContent = panel.sub;
+    document.getElementById('sb-badges').innerHTML = '';
+    body.innerHTML = panel.html;
+    if (!isRefresh) body.scrollTop = 0;
+    delete body.dataset.stationIdx;
+    if (typeof window.__radiomapCloseMapFilterSheet === 'function' && !isRefresh) window.__radiomapCloseMapFilterSheet();
+    openSidebarAfterLayout(syncRadiomapMapUiToUrl);
+  }
+  window.radiomapShowPointPanel = showPointPanel;
+  window.radiomapIsPointPanelOpen = function () { return !!pointPanel; };
+
   function showUserLocationSidebar(lat, lon) {
     if (window.__radiomapRoutePanelOpen) return;
-    resetPropagationSidebar();
-    selectedIdx = null;
-    if (typeof clearRadiusRefSignal === 'function') clearRadiusRefSignal();
-    renderAll();
-    const sidebar = document.getElementById('sidebar');
-    const sbSig = document.getElementById('sb-signal');
-    const sbClub = document.getElementById('sb-club');
-    const body = document.getElementById('sb-body');
-    if (!sidebar || !sbSig || !sbClub || !body) return;
-    sbSig.classList.remove('sidebar-signal--with-web', 'sidebar-signal--service');
-    sbSig.textContent = 'Tu ubicación';
-    sbSig.style.color = '#00d4ff';
-    sbClub.textContent = lat.toFixed(5) + ', ' + lon.toFixed(5);
-    document.getElementById('sb-badges').innerHTML = '';
-    body.innerHTML =
-      '<div class="sd-sections"><section class="sd-section"><h3 class="sd-section__title">Filtro</h3>Cerca de mí</section></div>' +
-      '<p class="sb-nearme-hint">No hay estaciones visibles aquí. Ajusta filtros o la búsqueda.</p>';
-    if (typeof window.__radiomapCloseMapFilterSheet === 'function') window.__radiomapCloseMapFilterSheet();
-    openSidebarAfterLayout(syncRadiomapMapUiToUrl);
+    showPointPanel({
+      title: 'Tu ubicación',
+      sub: lat.toFixed(5) + ', ' + lon.toFixed(5),
+      html: '<div class="sd-sections"><section class="sd-section"><h3 class="sd-section__title">Filtro</h3>Cerca de mí</section></div>' +
+        '<p class="sb-nearme-hint">No hay estaciones visibles aquí. Ajusta filtros o la búsqueda.</p>',
+      onClose: function () {}
+    });
   }
 
   function toggleNearMe(){
@@ -744,7 +780,7 @@
       fitMapToCriteriaPoints(visibleNodes, distAnchor);
     }
     if (clearedSelection) syncRadiomapMapUiToUrl();
-    if (typeof window.__radiomapOnFiltersApplied === 'function') window.__radiomapOnFiltersApplied(visibleSet);
+    window.radiomapFilterListeners.forEach(function (fn) { fn(visibleSet); });
     if (globalViewActive) renderGlobalPanel();
   }
   window.applyFilters = applyFilters;
@@ -811,9 +847,9 @@
 
   function selectRepeater(idx, interaction, openOpts){
     // Eligiendo un punto en el mapa (ruta, cobertura): tocar un marcador elige ese lugar, no la estación.
-    if (window.__radiomapPickHandler) {
+    if (pick) {
       const picked = NODES[idx];
-      if (interaction === 'map_marker' && picked) window.__radiomapPickHandler(picked.lat, picked.lon);
+      if (interaction === 'map_marker' && picked) pick.handler(picked.lat, picked.lon);
       return;
     }
     openOpts = openOpts || {};
@@ -846,6 +882,7 @@
   }
 
   function showSidebar(idx){
+    pointPanel = null;
     const r = NODES[idx];
     const color = radiomapCountry.regionColor(r);
     const club = r.nombre || getClubName(r.signal);
@@ -1023,6 +1060,11 @@
     }
     setSidebarOpen(false);
     selectedIdx = null;
+    if (pointPanel) {
+      const closed = pointPanel;
+      pointPanel = null;
+      closed.onClose();
+    }
     renderAll();
     if (keepPropagation && propagationActiveSignal) {
       var rKeep = nodeBySignal(propagationActiveSignal);
@@ -1033,8 +1075,12 @@
 
   /** Clic en el mapa (no en marcador): cerrar panel y quitar repetidora como referencia de distancia. GPS «cerca de mí» no se toca. */
   map.on('click', function (e) {
-    if (window.__radiomapPickHandler) {
-      window.__radiomapPickHandler(e.latlng.lat, e.latlng.lng);
+    if (pick) {
+      pick.handler(e.latlng.lat, e.latlng.lng);
+      return;
+    }
+    if (pointPanel) {
+      closeSidebar();
       return;
     }
     var hadSelection = selectedIdx !== null;

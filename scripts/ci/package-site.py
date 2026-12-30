@@ -22,11 +22,12 @@ ALLOWED = (
     "*.html", "manifest.json", "robots.txt", "sitemap.xml", "CNAME", "LICENSE",
     "css/**/*.css", "images/**/*", "scripts/*.js", "scripts/exporter/**/*.js",
     "data/data.js", "data/comunas.js", "data/shortwave.js",
+    "data/coverage/*.json",
     "data/propagation/*/*.png", "data/propagation/*/*.pgw", "data/propagation/*/*.dcf",
     "api/v1/**/*.json", "repetidoras/**/*.html", "estacion/**/*.html",
 )
 # Archivos que pide el JavaScript (el control de enlaces sólo lee HTML y CSS)
-REQUIRED = ("data/shortwave.js", "api/v1/index.json", "robots.txt", "sitemap.xml", "CNAME")
+REQUIRED = ("data/shortwave.js", "api/v1/index.json", "data/coverage/index.json", "robots.txt", "sitemap.xml", "CNAME")
 
 HTML_REF = re.compile(r"""\s(?:href|src)=["']([^"']+)["']""")
 CSS_REF = re.compile(r"""url\(\s*["']?([^"')]+)["']?\s*\)""")

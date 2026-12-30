@@ -98,6 +98,10 @@
   window.radiomapGaReportClick = function (callsign) {
     gaSend('radiomap_report_click', { callsign: String(callsign || '').slice(0, 32) });
   };
+  /** Nunca enviar el punto: puede ser la casa de quien consulta. */
+  window.radiomapGaCoveragePoint = function (source) {
+    gaSend('radiomap_coverage_point', { source: source });
+  };
   window.radiomapGaCountrySelect = function (country) {
     gaSend('radiomap_country_select', { country: country });
   };
