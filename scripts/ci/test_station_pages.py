@@ -125,6 +125,14 @@ class RealData(Built):
                              encoding="utf-8", check=True)
         self.assertEqual(json.loads(res.stdout), [m.slugify(s) for s in signals])
 
+    def test_report_email_matches_the_app(self):
+        nodes = [n for n in self.nodes if m.is_published(n)]
+        js = ("const {build}=require('./scripts/station-report.js');const s=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+              "process.stdout.write(JSON.stringify(s.map(n=>build(n).mailto)))")
+        res = subprocess.run(["node", "-e", js], cwd=ROOT, input=json.dumps(nodes), capture_output=True, text=True,
+                             encoding="utf-8", check=True)
+        self.assertEqual(json.loads(res.stdout), [m.report_link(n) for n in nodes])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,7 +4,7 @@
  * marker tooltips, nearby nodes, «Mis estaciones» and the route planner.
  * Requires (at call time): utils.js (escapeHtml), station-display.js (hasStationFieldValue,
  * formatStationLabelsHtml), station-service-icons.js (getStationServiceType, stationServiceBadgeHtml),
- * dmr-ui.js (buildDmrDetailHtml).
+ * dmr-ui.js (buildDmrDetailHtml); optional: favorites.js, station-report.js (action buttons).
  * Tests: node scripts/ci/test_station_rf.js
  */
 (function (root) {
@@ -152,6 +152,11 @@
     else if (r.isDMR && text(r.banda).indexOf('DMR') < 0) html += '<span class="badge-dmr">DMR</span>';
     // Radiodifusión y ATC ya se leen en la banda («FM», «VHF/AM (ATC)»).
     if (service && service !== 'broadcast' && service !== 'atc') html += root.stationServiceBadgeHtml(r);
+    var permit = root.permitStatus(r.vence);
+    if (permit) {
+      html += '<span class="badge-permit badge-permit--' + permit + '" title="Fecha del registro: ' + esc(r.vence) + '. Pudo renovarse.">' +
+        (permit === 'expired' ? 'Permiso figura vencido' : 'Permiso vence pronto') + '</span>';
+    }
     if (r._isUser) html += '<span class="badge-user-station">★ Agregada por mí</span>';
     if (opts && opts.distKm != null) html += '<span class="badge-dist">~' + esc(opts.distKm) + ' km</span>';
     return html;
@@ -201,11 +206,14 @@
   }
 
   function actionsHtml(r) {
+    if (r._isUser) return '';
     var page = stationPageUrl(r);
-    return page
-      ? '<div class="sd-actions"><a class="sd-action" href="' + page + '">' +
-        '<span class="material-symbols-outlined" aria-hidden="true">info</span> Ficha</a></div>'
-      : '';
+    var favorites = root.radiomapFavorites;
+    var report = root.radiomapStationReport;
+    var buttons = (favorites ? favorites.buttonHtml(r.signal) : '') +
+      (page ? '<a class="sd-action" href="' + page + '"><span class="material-symbols-outlined" aria-hidden="true">info</span> Ficha</a>' : '') +
+      (report ? report.linkHtml(r) : '');
+    return buttons ? '<div class="sd-footer"><div class="sd-actions">' + buttons + '</div>' + (report ? report.hintHtml(r) : '') + '</div>' : '';
   }
 
   /**

@@ -88,6 +88,8 @@ Built at deploy by `scripts/build-station-pages.py`, never committed.
 | `station-detail-ui.js` | Shared station detail (map sidebar + list dialog): RX/TX/tone tiles (`stationRfModel`, `buildStationRfHtml`), compact RF line (`buildStationRfInlineHtml`), badges and sections; AM in kHz |
 | `countries.js` | `window.radiomapCountry`: active country, scope (`isInCountryScope`), regions and colours, labels, bounds, header selector |
 | `location-filter.js` | Near me, filters, URL/session restore |
+| `favorites.js` | `window.radiomapFavorites`: favorite stations by `signal` in `localStorage` (`radiomap-favorites`), button and cross-tab sync; the «Solo favoritas» filter is in `location-filter.js` |
+| `station-report.js` | `window.radiomapStationReport`: prefilled «Reportar un error» email and «Copiar datos» |
 | `search-match.js` | Pure text matching for `#search` (accents, decimal comma, word order); used by `location-filter.js` |
 | `share-view.js` | Build share URLs, copy/share handlers |
 | `export-csv.js` | Generic CSV download (Spanish headers, all fields) |
@@ -113,6 +115,7 @@ Built at deploy by `scripts/build-station-pages.py`, never committed.
 | Test EiBi mapper | `python scripts/ci/test_eibi_mapper.py` |
 | Build / test frequency API | `python scripts/build-freq-api.py` (→ `api/v1/`) · `python scripts/ci/test_freq_api.py` |
 | Test search | `node scripts/ci/test_search.js` |
+| Test favorites, report email, permit badge | `node scripts/ci/test_station_actions.js` |
 | Icon list of the pages | `python scripts/ci/test_icons.py [--fix]` |
 | Build / test region and station pages | `python scripts/build-station-pages.py` · `python scripts/ci/test_station_pages.py` |
 | Build the published folder | `python scripts/ci/package-site.py` (→ `_site/`, run after `build-freq-api.py` and `build-station-pages.py`) |

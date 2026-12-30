@@ -92,6 +92,12 @@
       state: state === 'on' ? 'on' : 'off'
     });
   };
+  window.radiomapGaFavoriteToggle = function (state, callsign) {
+    gaSend('radiomap_favorite_toggle', { state: state === 'on' ? 'on' : 'off', callsign: String(callsign || '').slice(0, 32) });
+  };
+  window.radiomapGaReportClick = function (callsign) {
+    gaSend('radiomap_report_click', { callsign: String(callsign || '').slice(0, 32) });
+  };
   window.radiomapGaCountrySelect = function (country) {
     gaSend('radiomap_country_select', { country: country });
   };

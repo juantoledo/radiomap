@@ -26,6 +26,8 @@ Sitio estático — sin framework, sin bundler. Leaflet + vanilla JS.
 | **Cerca de mí** | Filtra por distancia desde tu ubicación o cualquier punto del mapa. |
 | **Ruta** | Ingresa origen y destino y ajusta el corredor; el mapa resalta las repetidoras en el trayecto. |
 | **Propagación** | Capas de cobertura calculadas con Signal-Server sobre terreno SRTM (donde hay datos). |
+| **Favoritas** | «Favorita» en el detalle de cada estación y filtro «Solo favoritas» en mapa y lista, que también limita lo que se exporta. Se guardan en el navegador (`localStorage`). |
+| **Reportar un error** | Desde el detalle o la ficha de una estación abre un correo con los datos publicados, listo para corregir. |
 | **Mis Estaciones** | Agrega, edita y elimina estaciones propias. Se almacenan en el navegador (`localStorage`); exporta el CSV desde el diálogo de importar/exportar para conservarlas. Las estaciones personalizadas son responsabilidad del operador. |
 | **Exportar** | CSV con las estaciones visibles o para radios específicas (CHIRP, Yaesu FT5DR, FTM-150, OpenGD77 — experimental). |
 | **Compartir** | URL con los filtros activos codificados en el query string. |

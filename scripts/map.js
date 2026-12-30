@@ -1232,7 +1232,8 @@
     } else {
       const visibleSignals = new Set(NODES.filter((r,i)=>visibleSet.has(i)).map(r=>r.signal));
       const rows = NODES.filter(n=>visibleSignals.has(n.signal));
-      exportRows = rows.length ? rows : NODES;
+      // Sin resultados se exporta todo, salvo con «Solo favoritas»: el archivo diría «favoritas» sin serlo.
+      exportRows = rows.length || getExportCriteria().favoritesOnly ? rows : NODES;
     }
     exportRows = exportRows.filter(r => r.serviceType !== 'broadcast');
     const criteria = overrideCriteria || getExportCriteria();

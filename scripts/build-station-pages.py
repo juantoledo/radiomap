@@ -27,7 +27,7 @@ from collections import defaultdict
 from datetime import date, datetime, timezone
 from html import escape
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 ROOT = Path(__file__).resolve().parent.parent
 CSV_PATH = ROOT / "data" / "curated_stations.csv"
@@ -35,6 +35,9 @@ TEMPLATE = ROOT / "propagacion.html"
 COUNTRY = "CL"
 NEARBY_MAX_KM = 50  # igual que NEIGHBOR_MAX_KM en map.js
 NEARBY_COUNT = 8
+EMAIL = "cd3dxz@gmail.com"
+CRLF = "\r\n"
+JS_SAFE = "!'()*~"  # lo que encodeURIComponent no codifica
 
 _spec = importlib.util.spec_from_file_location("freq_api", ROOT / "scripts" / "build-freq-api.py")
 api = importlib.util.module_from_spec(_spec)
@@ -324,6 +327,18 @@ def facts(n: dict) -> str:
     return f'<dl class="sd-list doc-facts">{html}</dl>'
 
 
+def report_link(n: dict) -> str:
+    """Mismo correo que scripts/station-report.js, para páginas sin JavaScript."""
+    lines = ["Qué está mal y cuál es el dato correcto:", "", "", "Cómo lo sabes (club, SUBTEL, lo escuchaste):", "", "", "--- Datos publicados ---"]
+    for label, key in (("Señal", "signal"), ("Club o red", "nombre"), ("Comuna", "comuna"), ("Ubicación", "ubicacion"), ("Región", "region"),
+                       ("Banda", "banda"), ("RX", "rx"), ("TX", "tx"), ("Tono", "tono"), ("Conferencia", "conference"), ("Permiso vence", "vence")):
+        if str(n.get(key) or "").strip():
+            lines.append(f"{label}: {str(n[key]).strip()}")
+    lines.append(f"{SITE_URL}?signal={quote(str(n['signal']), safe=JS_SAFE)}")
+    query = f"subject={quote('Radiomap: corregir ' + str(n['signal']).strip(), safe=JS_SAFE)}&body={quote(CRLF.join(lines), safe=JS_SAFE)}"
+    return f"mailto:{EMAIL}?{query}"
+
+
 def nearby(slug: str, group: list[dict], groups: dict[str, list[dict]]) -> list[tuple[str, dict, int]]:
     here = coords(group[0])
     if not here or group[0]["region"] == "NACIONAL":
@@ -372,6 +387,7 @@ def station_page(shell: Shell, slug: str, group: list[dict], groups: dict[str, l
         out.append(section("Estaciones cercanas", '<ul class="doc-near">' + "".join(
             f'<li><a href="/{station_url(s)}">{escape(txt(m, "signal"))}</a> <span>a {km} km · {escape(freq_summary(m))}</span></li>'
             for s, m, km in near) + "</ul>"))
+    out.append(f'<p>¿Hay un dato malo? <a class="doc-report" href="{escape(report_link(n))}">Repórtalo por correo</a> a {EMAIL}.</p>')
     out.append('<p class="doc-citation">Datos de registros públicos de SUBTEL y de radio clubes. No reemplazan la autorización ni la ficha '
                'oficial del titular. Para transmitir necesitas licencia de radioaficionado.</p>')
     return shell.page(station_url(slug), title, description, "\n".join(out),

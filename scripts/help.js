@@ -67,6 +67,7 @@ var HELP_OVERLAY_HTML =
   '<li><strong>Onda corta</strong> — <span class="material-symbols-outlined help-inline-icon" aria-hidden="true">settings_input_antenna</span> muestra en el mapa mundial las emisoras internacionales probablemente al aire ahora (horarios <a href="http://www.eibispace.de/" target="_blank" rel="noopener">EiBi</a>), con filtros de selección múltiple por zona objetivo («Dirigidas a»), banda e idioma. En la lista, el mismo botón agrega la sección «Onda corta» por banda, con las frecuencias al aire y las que comienzan en la próxima hora, y los mismos filtros (la selección se mantiene entre mapa y lista). Oírlas depende de la propagación.</li>' +
   '<li><strong>Lista</strong> — misma búsqueda y filtros; tabla por región, provincia o departamento.</li>' +
   '<li><strong>CSV</strong> y <strong>compartir</strong> en la cabecera (enlace con filtros; captura opcional desde el mapa).</li>' +
+  '<li><strong>Favoritas</strong> — toca «Favorita» en el detalle de una estación y usa «Solo favoritas» en los filtros, también para exportarlas a tu radio. Se guardan sólo en este navegador.</li>' +
   '<li><strong>Mis Estaciones</strong> — agrega, edita y elimina estaciones propias (ícono <span class="material-symbols-outlined help-inline-icon" aria-hidden="true">star</span> en la cabecera). Se guardan en el navegador; <strong>exporta el CSV</strong> para no perderlas. Los datos son responsabilidad del operador.</li>' +
   '</ul>' +
   '<div class="help-modal-previews">' +
@@ -87,7 +88,7 @@ var HELP_OVERLAY_HTML =
   '<section class="help-section" id="help-sec-4">' +
   '<h3>4. Colaborar</h3>' +
   '<ul>' +
-  '<li><a href="mailto:cd3dxz@gmail.com?subject=Radiomap%20-%20colaboraci%C3%B3n">cd3dxz@gmail.com</a> — indicativo, campo a corregir, fuente si la tienes.</li>' +
+  '<li><a href="mailto:cd3dxz@gmail.com?subject=Radiomap%20-%20colaboraci%C3%B3n">cd3dxz@gmail.com</a> — o toca «Reportar un error» en el detalle de la estación: el correo se abre con los datos ya puestos.</li>' +
   '<li><a href="https://github.com/juantoledo/radiomap" target="_blank" rel="noopener noreferrer">GitHub</a></li>' +
   '</ul>' +
   '</section>' +

@@ -65,6 +65,25 @@
     return '<div class="station-label-tags">' + inner + '</div>';
   }
 
+  var PERMIT_SOON_DAYS = 90;
+
+  /**
+   * Estado del permiso según `vence` (DD-MM-AAAA). Es lo que dice el registro publicado: pudo renovarse.
+   * @param {string} vence
+   * @param {Date} [now]
+   * @returns {''|'expired'|'soon'} '' si está vigente, sin fecha o con fecha ilegible
+   */
+  function permitStatus(vence, now) {
+    var m = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(String(vence == null ? '' : vence).trim());
+    if (!m) return '';
+    var today = now || new Date();
+    var end = Date.UTC(+m[3], +m[2] - 1, +m[1]);
+    var days = Math.round((end - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
+    if (days < 0) return 'expired';
+    return days <= PERMIT_SOON_DAYS ? 'soon' : '';
+  }
+
+  window.permitStatus = permitStatus;
   window.hasStationFieldValue = hasStationFieldValue;
   window.stationFieldEmptyClass = stationFieldEmptyClass;
   window.formatStationLabelsHtml = formatStationLabelsHtml;

@@ -68,6 +68,9 @@
   --vhf: #29abe2;
   --uhf: #e91e8c;
   --green: #39d353;
+  --fav: #ff6b8a;
+  --permit-soon: #f0c040;
+  --permit-expired: #ff8a65;
   --yellow: #f0c040;
   /* Google Fonts — loaded in index.html / lista.html */
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -1769,6 +1772,10 @@ html[data-theme="light"] .btn-toggle-propagation[aria-pressed="true"] {
 }
 .sd-action:hover { border-color: var(--accent); color: var(--accent); }
 .sd-action .material-symbols-outlined { font-size: 18px; }
+.js-favorite[aria-pressed="true"] { border-color: var(--fav); color: var(--fav); }
+.sd-report-hint { margin-top: 10px; font-size: var(--fs-xs); line-height: 1.5; color: var(--text); }
+.sd-report-hint .sd-action { min-height: 32px; margin-left: 4px; padding: 3px 10px; }
+.filter-section--favorites .material-symbols-outlined { font-size: 18px; color: var(--fav); }
 
 .sb-section-title {
   font-family: var(--font-mono);
@@ -3500,7 +3507,7 @@ html[data-theme="light"] .doc-callout {
 .doc-entry { margin: 32px 0 12px; font-family: var(--font-display); font-size: var(--fs-md); color: var(--text-bright); }
 .doc-article .rf-tiles-wrap { margin-bottom: 16px; }
 .doc-facts { margin: 18px 0; font-size: var(--fs-sm); }
-.doc-facts a, .doc-near a, .doc-regions a, .doc-table a { color: var(--accent); }
+.doc-facts a, .doc-report, .doc-near a, .doc-regions a, .doc-table a { color: var(--accent); }
 .doc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
 .doc-btn {
   display: inline-flex;
@@ -3616,6 +3623,9 @@ html[data-theme="light"] {
   --accent: #0088cc;
   --accent2: #e55a2b;
   --green: #2d8a4e;
+  --fav: #c2185b;
+  --permit-soon: #7a5b00;
+  --permit-expired: #b3370b;
   --yellow: #c49a1f;
   --vhf: #1e7ba8;
   --uhf: #b81a6d;
@@ -6027,6 +6037,18 @@ html[data-theme="light"] .stats-kpi:hover {
   white-space: nowrap;
   vertical-align: middle;
 }
+
+.badge-permit {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xxs);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid currentColor;
+  color: var(--permit-soon);
+  white-space: nowrap;
+}
+.badge-permit--expired { color: var(--permit-expired); }
 
 .rpt-row--user .cell-signal { border-left: 3px solid rgba(255,215,0,0.45); }
 
