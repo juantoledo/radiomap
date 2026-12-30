@@ -38,7 +38,7 @@ Implemented in [`scripts/share-view.js`](../scripts/share-view.js) (build) and [
 | `conference` | Repeatable or comma-separated |
 | `echolink` | Legacy: `only` / `no` maps to type filters if `type` absent |
 | `echolinkConference` | Legacy single conference if `conference` absent |
-| `near` | `lat,lon` (decimal) for "cerca de mí" anchor |
+| `near` | `lat,lon` (decimal) for "cerca de mí" anchor. Shared links round it to 2 decimals (~1 km) for privacy |
 | `nearRadius` | Radius km when distance semantics apply (near, signal anchor, etc.) |
 | `signal` | Reference station for distance filter / map focus |
 | `mlat`, `mlon`, `zoom` | Map center and zoom (map page) |
@@ -77,6 +77,7 @@ Generated at deploy by `scripts/build-freq-api.py`, never committed. Contract (s
 | `station-detail-ui.js` | Shared station detail (map sidebar + list dialog): RX/TX/tone tiles (`stationRfModel`, `buildStationRfHtml`), compact RF line (`buildStationRfInlineHtml`), badges and sections; AM in kHz |
 | `countries.js` | `window.radiomapCountry`: active country, scope (`isInCountryScope`), regions and colours, labels, bounds, header selector |
 | `location-filter.js` | Near me, filters, URL/session restore |
+| `search-match.js` | Pure text matching for `#search` (accents, decimal comma, word order); used by `location-filter.js` |
 | `share-view.js` | Build share URLs, copy/share handlers |
 | `export-csv.js` | Generic CSV download (Spanish headers, all fields) |
 | `exporter/registry.js` | Auto-generated list of radio/software exporters; read by the download dialog |
@@ -100,5 +101,8 @@ Generated at deploy by `scripts/build-freq-api.py`, never committed. Contract (s
 | Regenerate `data.js` + `shortwave.js` | `./scripts/sync-data.sh` |
 | Test EiBi mapper | `python scripts/ci/test_eibi_mapper.py` |
 | Build / test frequency API | `python scripts/build-freq-api.py` (→ `api/v1/`) · `python scripts/ci/test_freq_api.py` |
+| Test search | `node scripts/ci/test_search.js` |
+| Icon list of the pages | `python scripts/ci/test_icons.py [--fix]` |
+| Build the published folder | `python scripts/ci/package-site.py` (→ `_site/`, run after `build-freq-api.py`) |
 | Local HTTP server | `./scripts/serve.sh [PORT]` (default `8080`) |
 | Regenerate exporters | `python scripts/generate-exporter-mapper.py` — rewrites `exporter/*/mapper.js` and `exporter/registry.js` from each format's `reference.csv`; see [`scripts/exporter/README.md`](../scripts/exporter/README.md) for how to add a new format |

@@ -4,6 +4,15 @@
  * Requires: countries.js, location-filter.js, data/data.js (NODES) for buildMapViewURLForStation
  */
 (function () {
+  /** «Cerca de mí» suele ser la casa de quien comparte: 2 decimales ≈ 1 km. */
+  var NEAR_SHARE_DECIMALS = 2;
+
+  /** El centro del mapa revela lo mismo si está sobre la ubicación propia. */
+  function mapCenterDecimals(center) {
+    var nm = typeof getNearMeLocation === 'function' ? getNearMeLocation() : null;
+    return nm && haversine(nm.lat, nm.lon, center.lat, center.lng) < 1 ? NEAR_SHARE_DECIMALS : 5;
+  }
+
   /**
    * Include radio (km) whenever the link encodes distance-from-reference semantics:
    * GPS (near), repetidora (signal), or an active anchor not yet reflected in p.
@@ -43,7 +52,7 @@
 
     var nm = typeof getNearMeLocation === 'function' ? getNearMeLocation() : null;
     if (nm && typeof nm.lat === 'number' && typeof nm.lon === 'number') {
-      p.set('near', nm.lat.toFixed(5) + ',' + nm.lon.toFixed(5));
+      p.set('near', nm.lat.toFixed(NEAR_SHARE_DECIMALS) + ',' + nm.lon.toFixed(NEAR_SHARE_DECIMALS));
     }
 
     ensureNearRadiusInParams(p);
@@ -97,8 +106,9 @@
 
     var mapShare = typeof window.__radiomapGetMapShareState === 'function' ? window.__radiomapGetMapShareState() : null;
     if (mapShare && typeof mapShare.lat === 'number' && typeof mapShare.lng === 'number' && typeof mapShare.zoom === 'number') {
-      p.set('mlat', mapShare.lat.toFixed(5));
-      p.set('mlon', mapShare.lng.toFixed(5));
+      var decimals = mapCenterDecimals(mapShare);
+      p.set('mlat', mapShare.lat.toFixed(decimals));
+      p.set('mlon', mapShare.lng.toFixed(decimals));
       p.set('zoom', String(mapShare.zoom));
       if (mapShare.mode) p.set('mode', mapShare.mode);
       if (mapShare.signal) p.set('signal', mapShare.signal);

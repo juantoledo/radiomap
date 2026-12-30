@@ -183,9 +183,9 @@ function haversine(la1, lo1, la2, lo2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-/** Lowercase + strip accents, for comuna-name comparison only (search stays accent-sensitive elsewhere). */
+/** Mismo texto normalizado que usa el buscador (search-match.js). */
 function normalizeComunaText(s) {
-  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  return radiomapSearch.normalizeSearchText(s);
 }
 
 var __comunaCentroidsCache = null;
@@ -571,7 +571,10 @@ function loadFilterState() {
         var la = parseFloat(parts[0], 10);
         var lo = parseFloat(parts[1], 10);
         if (!isNaN(la) && !isNaN(lo)) {
-          setNearMeLocation(la, lo);
+          // Los enlaces llevan `near` redondeado (share-view.js): al volver del enlace propio, conservar la posición exacta.
+          var own = getNearMeLocation();
+          var sameSpot = own && Math.abs(own.lat - la) <= 0.00501 && Math.abs(own.lon - lo) <= 0.00501;
+          if (!sameSpot) setNearMeLocation(la, lo);
           if (params.has('nearRadius')) {
             setNearMeRadiusKm(params.get('nearRadius'));
           } else {
@@ -663,6 +666,7 @@ function getFilterCriteria() {
     var q = search && search.value.trim() ? search.value.trim().toLowerCase() : '';
     return {
       q: q,
+      tokens: radiomapSearch.searchTokens(q),
       comunaCentroid: q ? findMatchingComunaCentroid(q) : null,
       bandas: getCheckedFilterValues(getFilterCheckboxListEl('filter-banda')),
       regions: getCheckedFilterValues(getFilterCheckboxListEl('filter-region')),
@@ -670,7 +674,7 @@ function getFilterCriteria() {
       conferences: getCheckedFilterValues(getFilterCheckboxListEl('filter-conference'))
     };
   } catch (e) {
-    return { q: '', comunaCentroid: null, bandas: [], regions: [], types: [], conferences: [] };
+    return { q: '', tokens: [], comunaCentroid: null, bandas: [], regions: [], types: [], conferences: [] };
   }
 }
 
@@ -707,12 +711,7 @@ function nodeMatchesFilterCriteria(r, c, distAnchor) {
     if (!conf || c.conferences.indexOf(conf) < 0) return false;
   }
   if (c.q) {
-    var haystack = [
-      r.signal, r.nombre, r.comuna, r.ubicacion, r.region, r.rx, r.tx, r.tono, r.banda,
-      r.conference, r.color, r.slot, r.tg, r.website, r.notes, r.labels, r.serviceType
-    ].filter(Boolean).join(' ').toLowerCase();
-    var directMatch = haystack.indexOf(c.q) >= 0;
-    if (!directMatch) {
+    if (!radiomapSearch.nodeMatchesTokens(r, c.tokens || radiomapSearch.searchTokens(c.q))) {
       var cc = c.comunaCentroid;
       var nearComuna = cc && typeof r.lat === 'number' && typeof r.lon === 'number' &&
         !isNaN(r.lat) && !isNaN(r.lon) && haversine(cc.lat, cc.lon, r.lat, r.lon) <= getNearMeRadiusKm();

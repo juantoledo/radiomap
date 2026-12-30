@@ -1,44 +1,38 @@
 /**
  * Shared help modal — map and list views.
  * Injects a single #help-overlay (one DOM for all pages), open/close, focus trap.
- * Auto-opens on first visit and again after ~10 days (localStorage); closing sets the next date.
+ * Auto-opens on the first visit only (localStorage); afterwards it opens from the help button.
  */
 var _helpLastFocus = null;
 
-var ABOUT_NEXT_AT_KEY = 'radiomap-about-next-at';
-/** ms until auto-open may run again after the user closes the dialog */
-var ABOUT_AUTOSHOW_COOLDOWN_MS = 10 * 24 * 60 * 60 * 1000;
+/** Any value = already seen. The name (and the dates stored by older versions) come from a former 10-day reminder. */
+var ABOUT_SEEN_KEY = 'radiomap-about-next-at';
 
 function helpPageOk() {
   var b = document.body;
   return b && (b.classList.contains('page-map') || b.classList.contains('page-list'));
 }
 
-function getAboutNextAutoShowAt() {
+function aboutAlreadySeen() {
   try {
-    var v = window.localStorage.getItem(ABOUT_NEXT_AT_KEY);
-    if (v == null || v === '') return 0;
-    var n = parseInt(v, 10);
-    return isNaN(n) ? 0 : n;
+    return !!window.localStorage.getItem(ABOUT_SEEN_KEY);
   } catch (e) {
-    return 0;
+    return true; // Sin almacenamiento no se podría recordar: no insistir en cada página.
   }
 }
 
-function touchAboutAutoDismissed() {
+function markAboutSeen() {
   try {
-    window.localStorage.setItem(ABOUT_NEXT_AT_KEY, String(Date.now() + ABOUT_AUTOSHOW_COOLDOWN_MS));
+    window.localStorage.setItem(ABOUT_SEEN_KEY, String(Date.now()));
   } catch (e) { /* ignore */ }
 }
 
 function scheduleHelpAutoOpen() {
-  if (!helpPageOk()) return;
-  if (Date.now() < getAboutNextAutoShowAt()) return;
+  if (!helpPageOk() || aboutAlreadySeen()) return;
   var reduced =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.setTimeout(function () {
-    if (!helpPageOk()) return;
-    if (Date.now() < getAboutNextAutoShowAt()) return;
+    if (!helpPageOk() || aboutAlreadySeen()) return;
     var el = document.getElementById('help-overlay');
     if (el && el.classList.contains('open')) return;
     openHelp();
@@ -132,7 +126,7 @@ function closeHelp() {
     el.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
   }
-  touchAboutAutoDismissed();
+  markAboutSeen();
   if (_helpLastFocus && typeof _helpLastFocus.focus === 'function') {
     _helpLastFocus.focus();
   }

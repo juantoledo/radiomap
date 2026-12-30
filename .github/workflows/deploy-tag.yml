@@ -43,7 +43,15 @@ jobs:
       - name: Inject cache-busting version into HTML
         run: |
           V=$(grep "const VERSION" data/data.js | sed "s/.*'\([^']*\)'.*/\1/")
-          sed -i "s|__VERSION__|${V}|g" index.html lista.html
+          sed -i "s|__VERSION__|${V}|g" *.html
+
+      - name: Package site (older tags have no script; leave out the raw .ppm rasters)
+        run: |
+          if [ -f scripts/ci/package-site.py ]; then
+            python scripts/ci/package-site.py --out _site
+          else
+            rsync -a --exclude=/_site --exclude=/.git --exclude=/.github --exclude='*.ppm' ./ _site/
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -51,7 +59,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment

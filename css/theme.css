@@ -4613,8 +4613,8 @@ html[data-theme="light"] .rpt-table tbody tr { border-bottom-color: rgba(0,0,0,0
 @media (max-width: 768px) {
   .radiomap-toolbar-host .controls .search-wrap input[type="text"] { min-height: 38px; font-size: var(--fs-sm); padding: 6px 8px 6px 32px; }
   .radiomap-toolbar-host .controls select { min-height: 38px; font-size: var(--fs-sm); width: 100%; padding: 6px 8px; }
-  /* La lista permite pinch-zoom: ≥16px en campos evita el zoom automático de iOS al enfocar. */
-  body.page-list :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { font-size: max(16px, var(--fs-sm)); }
+  /* Se permite pinch-zoom: ≥16px en campos evita el zoom automático de iOS al enfocar. */
+  body:is(.page-list, .page-map, .page-stats) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { font-size: max(16px, var(--fs-sm)); }
   body.page-list main { padding: 12px; width: 100%; box-sizing: border-box; }
   body.page-list .zone-group { width: 100%; margin-bottom: 16px; }
 }

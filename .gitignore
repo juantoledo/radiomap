@@ -3,4 +3,5 @@ node_modules/
 .claude/settings.local.json
 __pycache__/
 api/
+_site/
 external_raw_sources/

@@ -32,6 +32,8 @@ jobs:
           python scripts/ci/test_import_enacom.py
           python scripts/ci/validate-csv.py
           python scripts/csv-to-datajs.py
+          node scripts/ci/test_search.js
+          python scripts/ci/test_icons.py
 
       - name: Build shortwave.js from EiBi
         run: |
@@ -105,6 +107,8 @@ jobs:
           python scripts/ci/test_import_enacom.py
           python scripts/ci/validate-csv.py
           python scripts/csv-to-datajs.py
+          node scripts/ci/test_search.js
+          python scripts/ci/test_icons.py
 
       - name: Build shortwave.js from EiBi
         run: |
@@ -121,7 +125,10 @@ jobs:
       - name: Inject cache-busting version into HTML
         run: |
           V=$(grep "const VERSION" data/data.js | sed "s/.*'\([^']*\)'.*/\1/")
-          sed -i "s|__VERSION__|${V}|g" index.html lista.html propagacion.html estadisticas.html
+          sed -i "s|__VERSION__|${V}|g" *.html
+
+      - name: Package site (only published files)
+        run: python scripts/ci/package-site.py --out _site
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -129,7 +136,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment

@@ -879,9 +879,9 @@
 
     if (r._isUser) {
       html += '<div class="sb-user-actions">' +
-        '<button type="button" class="sb-edit-btn" onclick="(function(){if(window.myStations) window.myStations.openEditStation(\'' + escapeAttr(r.signal) + '\')})()">' +
+        '<button type="button" class="sb-edit-btn">' +
         '<span class="material-symbols-outlined" aria-hidden="true">edit</span> Editar</button>' +
-        '<button type="button" class="sb-delete-btn" onclick="(function(){if(confirm(\'¿Eliminar?\') && window.myStations) window.myStations.removeStation(\'' + escapeAttr(r.signal) + '\')})()">' +
+        '<button type="button" class="sb-delete-btn">' +
         '<span class="material-symbols-outlined" aria-hidden="true">delete</span> Eliminar</button>' +
         '</div>';
     }
@@ -1106,6 +1106,19 @@
     const toggle = document.getElementById('menu-toggle');
     if (menu && menu.classList.contains('open') && toggle && !menu.contains(e.target) && !toggle.contains(e.target)) closeMenuMap();
   });
+
+  /** Editar / Eliminar de una estación propia. Sin onclick en el HTML: la señal viene de un CSV importado. */
+  (function wireUserStationActions() {
+    var body = document.getElementById('sb-body');
+    if (!body) return;
+    body.addEventListener('click', function (e) {
+      var btn = e.target.closest('.sb-edit-btn, .sb-delete-btn');
+      var r = btn && selectedIdx !== null ? NODES[selectedIdx] : null;
+      if (!r || !r._isUser || !window.myStations) return;
+      if (btn.classList.contains('sb-edit-btn')) window.myStations.openEditStation(r.signal);
+      else if (confirm('¿Eliminar la estación "' + r.signal + '" de tus estaciones?')) window.myStations.removeStation(r.signal);
+    });
+  })();
 
   (function wireNeighborKeyboard() {
     var sidebar = document.getElementById('sidebar');
