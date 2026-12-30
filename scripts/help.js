@@ -60,6 +60,7 @@ var HELP_OVERLAY_HTML =
   '</section>' +
   '<section class="help-section" id="help-sec-3">' +
   '<h3>3. Uso rápido</h3>' +
+  '<p id="help-tour-row" class="help-tour-row"><button type="button" id="help-tour-btn" class="radiomap-coach-btn radiomap-coach-btn--primary">Ver el tour</button></p>' +
   '<ul>' +
   '<li><strong>País</strong> — elige Chile, Argentina, Perú o todos en la cabecera (en el teléfono, dentro del menú ☰). De Argentina y Perú solo hay repetidoras por ahora; AM/FM, ATC, Echolink y propagación son de Chile. Algunas repetidoras muestran una ubicación aproximada (se indica en sus notas).</li>' +
   '<li><strong>Mapa</strong> — tema ☽, filtros (☰ <span class="material-symbols-outlined help-inline-icon" aria-hidden="true">tune</span> en chico), clic en estación → panel y vecinos. <strong>Cerca de mí</strong> / <span class="material-symbols-outlined help-inline-icon" aria-hidden="true">my_location</span> y radio km; con <strong>Seguir</strong>, las distancias se actualizan mientras te mueves.</li>' +
@@ -110,6 +111,10 @@ function injectHelpOverlay() {
   document.body.appendChild(el);
   var closeBtn = document.getElementById('help-close-btn');
   if (closeBtn) closeBtn.addEventListener('click', closeHelp);
+  document.getElementById('help-tour-btn').addEventListener('click', function () {
+    closeHelp();
+    window.radiomapReplayCoachMarks();
+  });
 }
 
 function openHelp() {
@@ -117,6 +122,8 @@ function openHelp() {
   var el = document.getElementById('help-overlay');
   if (!el) return;
   _helpLastFocus = document.activeElement;
+  // El tour sólo existe en el mapa y la lista (coach-marks.js).
+  document.getElementById('help-tour-row').hidden = !window.radiomapReplayCoachMarks;
   el.classList.add('open');
   el.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';

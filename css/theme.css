@@ -3133,6 +3133,8 @@ body.page-map .map-empty-overlay .no-results--guided {
   font-weight: 600;
 }
 
+.help-modal-body .help-section > p.help-tour-row:last-of-type { margin: 4px 0 14px; }
+
 /* ── Coach marks (primer uso, mapa + lista) ───────────────────────────────── */
 .radiomap-coach {
   position: fixed;
