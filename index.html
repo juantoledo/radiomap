@@ -63,6 +63,7 @@
 }
 </script>
 <script src="scripts/theme.js?v=__VERSION__"></script>
+<script src="scripts/splash.js?v=__VERSION__"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Goldman:wght@400;700&display=swap" rel="stylesheet">
@@ -97,6 +98,15 @@
 <script defer src="scripts/coach-marks.js?v=__VERSION__"></script>
 </head>
 <body class="page-map">
+<div id="splash" class="splash" aria-hidden="true">
+  <div class="splash__text">
+    <svg class="splash__mark" viewBox="4 10 24 15" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M 5 22 A 11 11 0 0 1 27 22"/><path d="M 9 22 A 7 7 0 0 1 23 22"/><path d="M 12 22 A 4 4 0 0 1 20 22"/></g><circle cx="16" cy="22" r="2.25" fill="currentColor"/></svg>
+    <div class="splash__name">Radiomap</div>
+    <p class="splash__lead">Mapa de repetidoras de radioaficionados, Echolink y DMR</p>
+    <div class="splash__url">radiomap.cl</div>
+  </div>
+  <div class="splash__credit">© OpenStreetMap © CARTO</div>
+</div>
 <h1 class="sr-only">Radiomap — Mapa de repetidoras de radioaficionados en Chile, Argentina y Perú</h1>
 <div id="app">
 
