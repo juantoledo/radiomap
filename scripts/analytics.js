@@ -100,6 +100,9 @@
   window.radiomapGaReportClick = function (callsign) {
     gaSend('radiomap_report_click', { callsign: String(callsign || '').slice(0, 32) });
   };
+  window.radiomapGaFollowToggle = function (state) {
+    gaSend('radiomap_follow_toggle', { state: state === 'on' ? 'on' : 'off' });
+  };
   window.radiomapGaFreqLookup = function (khz) {
     gaSend('radiomap_freq_lookup', { khz: khz });
   };

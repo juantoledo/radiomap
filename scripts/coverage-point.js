@@ -8,6 +8,7 @@
   'use strict';
 
   var NEAR_WITHOUT_MAP_KM = 100;
+  var PANEL_TITLE = '¿Qué llega aquí?';
 
   /** Cuadro y celda de un punto según `index.json`. */
   function locate(index, lat, lon) {
@@ -124,7 +125,7 @@
 
   function showPanel() {
     radiomapShowPointPanel({
-      title: '¿Qué llega aquí?',
+      title: PANEL_TITLE,
       sub: current.lat.toFixed(4) + ', ' + current.lon.toFixed(4) + ' · ' + radiomapGeo.maidenhead(current.lat, current.lon),
       html: resultsHtml(),
       onClose: function () { removeMarker(); current = null; }
@@ -199,6 +200,6 @@
     query(e.latlng.lat, e.latlng.lng, 'long_press');
   });
   window.radiomapFilterListeners.push(function () {
-    if (current && radiomapIsPointPanelOpen()) showPanel();
+    if (current && radiomapIsPointPanelOpen(PANEL_TITLE)) showPanel();
   });
 })(typeof window !== 'undefined' ? window : globalThis);

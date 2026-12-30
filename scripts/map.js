@@ -546,6 +546,25 @@
   }
 
   let userMarker = null;
+  function placeUserMarker(lat, lon) {
+    if (userMarker) {
+      userMarker.setLatLng([lat, lon]);
+      return;
+    }
+    userMarker = L.marker([lat, lon], {
+      icon: L.divIcon({
+        className: 'user-location-marker',
+        html: '<div style="width:16px;height:16px;border-radius:50%;background:#00d4ff;border:3px solid #fff;box-shadow:0 0 8px rgba(0,212,255,0.6);"></div>',
+        iconSize: [16, 16], iconAnchor: [8, 8]
+      })
+    }).addTo(map).bindTooltip('Tu ubicación', { permanent: false, direction: 'top' });
+  }
+  /** Nueva posición de «Cerca de mí» sin mover el mapa (follow-me.js). */
+  window.radiomapSetUserPosition = function (lat, lon) {
+    setNearMeLocation(lat, lon);
+    placeUserMarker(lat, lon);
+    applyFilters({ skipFitBounds: true });
+  };
 
   /** @returns {number|null} index in NODES */
   function findNearestVisibleNodeIndex(userLat, userLon) {
@@ -588,7 +607,7 @@
     openSidebarAfterLayout(syncRadiomapMapUiToUrl);
   }
   window.radiomapShowPointPanel = showPointPanel;
-  window.radiomapIsPointPanelOpen = function () { return !!pointPanel; };
+  window.radiomapIsPointPanelOpen = function (title) { return !!pointPanel && pointPanel.title === title; };
 
   function showUserLocationSidebar(lat, lon) {
     if (window.__radiomapRoutePanelOpen) return;
@@ -616,14 +635,7 @@
     if(btn) btn.disabled = true;
     requestNearMeLocation(
       function(lat, lon){
-        if(userMarker) map.removeLayer(userMarker);
-        userMarker = L.marker([lat, lon], {
-          icon: L.divIcon({
-            className: 'user-location-marker',
-            html: '<div style="width:16px;height:16px;border-radius:50%;background:#00d4ff;border:3px solid #fff;box-shadow:0 0 8px rgba(0,212,255,0.6);"></div>',
-            iconSize: [16,16], iconAnchor: [8,8]
-          })
-        }).addTo(map).bindTooltip('Tu ubicación', { permanent: false, direction: 'top' });
+        placeUserMarker(lat, lon);
         updateNearMeButtonState();
         selectedIdx = null;
         applyFilters();
@@ -1443,13 +1455,7 @@
 
   const nearMeOnLoad = getNearMeLocation();
   if (nearMeOnLoad) {
-    userMarker = L.marker([nearMeOnLoad.lat, nearMeOnLoad.lon], {
-      icon: L.divIcon({
-        className: 'user-location-marker',
-        html: '<div style="width:16px;height:16px;border-radius:50%;background:#00d4ff;border:3px solid #fff;box-shadow:0 0 8px rgba(0,212,255,0.6);"></div>',
-        iconSize: [16, 16], iconAnchor: [8, 8]
-      })
-    }).addTo(map).bindTooltip('Tu ubicación', { permanent: false, direction: 'top' });
+    placeUserMarker(nearMeOnLoad.lat, nearMeOnLoad.lon);
   }
 
   applyFilters({ skipFitBounds: sharedMapValid });
